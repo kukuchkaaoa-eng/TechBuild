@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>IT-Студия 2026</title>
+<style>
+:root{--bg:#0b0e14;--panel:#151a23;--card:#1c222d;--border:#2a3342;--blue:#2563eb;--purple:#9333ea;--gold:#fbbf24;--green:#10b981;--text:#f3f4f6;--muted:#9ca3af}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif;user-select:none}
+body{background:var(--bg);color:var(--text);padding-bottom:24px}
+.toast{position:fixed;top:-120px;left:10px;right:10px;background:linear-gradient(90deg,#b91c1c,#d97706);border:2px solid #fde047;color:#fff;padding:12px;border-radius:12px;z-index:999;display:flex;justify-content:space-between;align-items:center;transition:top .3s;font-weight:900;font-size:13px}
+.toast.show{top:10px}
+.top{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;padding:10px 12px 6px}
+.box{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:8px;text-align:center}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:6px 12px}
+.btn-c{background:var(--panel);border:1px solid var(--border);padding:7px 10px;border-radius:10px;font-weight:800;font-size:13px;color:#93c5fd}
+.btn-s{background:#2563eb;color:#fff;border:none;padding:7px 10px;border-radius:10px;font-weight:800;font-size:12px}
+.ev-bar{margin:0 12px 8px;background:#1e1b4b;border:1px solid #4f46e5;border-radius:10px;padding:6px 10px;font-size:11px;color:#fde047;font-weight:700;display:flex;justify-content:space-between}
+.tabs{display:flex;gap:6px;padding:0 12px 8px;overflow-x:auto}
+.tab{background:var(--panel);border:1px solid var(--border);color:#d1d5db;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;white-space:nowrap}
+.tab.act{background:var(--purple);color:#fff}
+.tab.sub{background:var(--blue);color:#fff}
+.stand{margin:0 12px 10px;background:#101622;border:2px solid #2563eb;border-radius:16px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drop{border:2px dashed #374151;border-radius:12px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;background:#0b0f17;position:relative}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px 8px;text-align:center}
+.card.vip{border-color:var(--gold);background:#1f1c14}
+.btn{width:100%;padding:11px;border:none;border-radius:12px;font-weight:800;font-size:13px;margin-top:8px;color:#fff}
+.xs{padding:6px 8px;font-size:11px;border-radius:6px;border:none;font-weight:800}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:200;align-items:center;justify-content:center;padding:14px}
+.modal.open{display:flex}
+.mbox{background:var(--panel);border:1px solid #3b82f6;border-radius:16px;padding:16px;width:100%;max-width:420px;max-height:88vh;overflow-y:auto}
+.inp{width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:#0b0e14;color:#fff;font-size:13px;margin-bottom:8px}
+.pcard{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:8px;display:flex;gap:10px;align-items:center}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"><span id="toast-t"></span><button class="xs" style="background:#000;color:#fff" onclick="this.parentElement.classList.remove('show')">✕</button></div>
+<div class="modal" id="m-reg"><div class="mbox">
+  <h2 style="color:#93c5fd;margin-bottom:8px">🌍 Вход в IT-Студию</h2>
+  <p style="font-size:12px;color:#fde047;margin-bottom:8px">🎂 В День Рождения: VIP на 3 недели (21д) + OG стикер!</p>
+  <input id="r-n" class="inp" placeholder="Твой ник" value="Danil_Pro">
+  <input id="r-c" class="inp" placeholder="Компания" value="Моя IT-Студия">
+  <select id="r-city" class="inp"></select>
+  <input type="date" id="r-b" class="inp">
+  <button class="btn" style="background:#2563eb" onclick="doReg()">🚀 Начать игру</button>
+</div></div>
+<div class="top">
+  <div class="box"><b style="color:var(--gold)" id="u-m">150 000 ₽</b><br><button class="xs" style="background:var(--green);color:#fff;margin-top:4px" onclick="openM('m-vip')">+ VIP</button></div>
+  <div class="box"><span style="font-size:11px;color:var(--muted)">Себест.</span><br><b id="u-c">0 ₽</b></div>
+  <div class="box"><span style="font-size:11px;color:var(--muted)">Продано</span><br><b style="color:var(--green)" id="u-s">0</b></div>
+</div>
+<div class="bar">
+  <div class="btn-c" onclick="tapC()">🏢 <span id="u-comp">Моя IT-Студия</span> <span id="u-vip" style="background:var(--gold);color:#000;padding:1px 4px;border-radius:4px;font-size:10px;display:none">VIP</span></div>
+  <button class="btn-s" onclick="openSrv()">🌍 <span id="u-city">Москва</span> ▾</button>
+</div>
+<div class="ev-bar"><span id="ev-t">🎄 31.12 18:00: VIP 7д + OG + 100к</span><b id="u-x" style="color:#4ade80">x1</b></div>
+<div id="coop-b" style="display:none;margin:0 12px 8px;background:#064e3b;padding:6px 10px;border-radius:10px;font-size:12px;justify-content:space-between"><span>🤝 Кооп: <b id="coop-n"></b> (+30%)</span><button class="xs" style="background:#ef4444;color:#fff" onclick="S.coop=null;ui()">✕</button></div>
+<div class="tabs">
+  <button class="tab" onclick="setD('pc',this)">🖥️ ПК</button>
+  <button class="tab act" onclick="setD('con',this)">🕹️ Консоль</button>
+  <button class="tab" onclick="setD('ph',this)">📱 Телефон</button>
+  <button class="tab" onclick="setD('lp',this)">💻 Ноутбук</button>
+</div>
+<div class="stand">
+  <div class="drop" id="drop"></div>
+  <div id="slots"></div>
+</div>
+<div class="tabs" id="sub-tabs"></div>
+<div class="grid" id="grid"></div>
+<div class="modal" id="m-srv"><div class="mbox">
+  <h2 style="color:#93c5fd;margin-bottom:8px">🌍 Онлайн-сервера городов мира</h2>
+  <div style="display:flex;gap:6px;margin-bottom:8px"><select id="s-city" class="inp" style="margin:0;flex:1" onchange="rPl()"></select><button class="xs" style="background:#2563eb;color:#fff" onclick="addF()">+ Ник</button></div>
+  <div id="p-list" style="max-height:190px;overflow-y:auto;margin-bottom:8px"></div>
+  <div id="chat" style="background:#0b0e14;border:1px solid var(--border);border-radius:10px;height:110px;overflow-y:auto;padding:8px;margin-bottom:8px;font-size:12px"></div>
+  <div style="display:flex;gap:6px"><input id="c-inp" class="inp" style="margin:0" placeholder="Написать в чат..."><button class="xs" style="background:var(--green);color:#fff;padding:0 14px" onclick="sChat()">➤</button></div>
+  <button class="btn" style="background:#374151" onclick="closeM('m-srv')">Закрыть</button>
+</div></div>
+
+<div class="modal" id="m-vip"><div class="mbox">
+  <h2 style="color:var(--gold);margin-bottom:8px">👑 VIP-Статус (без админки)</h2>
+  <p style="font-size:13px;margin-bottom:8px">Открывает <b>VIP-вещи (не новогодние)</b> и даёт <b>+50% к прибыли</b>! Цена: <b>1 000 000 ₽</b>.</p>
+  <button class="btn" style="background:var(--gold);color:#000" onclick="buyV()">💎 Купить VIP за 1 000 000 ₽</button>
+  <button class="btn" style="background:#374151" onclick="closeM('m-vip')">Закрыть</button>
+</div></div>
+
+<div class="modal" id="m-sec"><div class="mbox">
+  <h2 style="color:#93c5fd;margin-bottom:8px">🔒 Секретный вход</h2>
+  <input type="password" id="sp" class="inp" placeholder="Пароль (ADMIN2026)">
+  <input id="sw" class="inp" placeholder="Секретное слово (WINTER)">
+  <button class="btn" style="background:#2563eb" onclick="chkA()">Войти</button>
+  <button class="btn" style="background:#374151" onclick="closeM('m-sec')">Отмена</button>
+</div></div>
+
+<div class="modal" id="m-adm"><div class="mbox">
+  <h2 style="color:var(--gold);margin-bottom:8px">👑 АДМИН-ПАНЕЛЬ</h2>
+  <div style="display:flex;gap:6px;margin-bottom:8px"><input id="a-say" class="inp" style="margin:0" placeholder="Сказать ВСЕЕЕМ сверху"><button class="xs" style="background:#ea580c;color:#fff" onclick="aSay()">ВСЕЕЕМ</button></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
+    <button class="xs" style="background:#dc2626;color:#fff;padding:8px;grid-column:span 2" onclick="ev31(1)">🌍 ИВЕНТ ВСЕЕЕМ ГОРОДАМ (VIP 7д + OG + 100к)</button>
+    <button class="xs" style="background:#9333ea;color:#fff;padding:8px;grid-column:span 2" onclick="bdayG(1)">🎂 Подарок на ДР (VIP 3 нед / 21д + OG)</button>
+    <button class="xs" style="background:var(--green);color:#fff;padding:8px" onclick="S.money+=1000000;save();ui()">+1 000 000 ₽</button>
+    <button class="xs" style="background:var(--gold);color:#000;padding:8px" onclick="S.vipI=1;save();ui()">VIP ∞</button>
+  </div>
+  <div id="ev-grid" style="max-height:140px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#0b0e14;padding:6px;border-radius:8px"></div>
+  <div style="display:flex;gap:6px;margin-top:8px"><select id="a-st" class="inp" style="margin:0"></select><button class="xs" style="background:var(--purple);color:#fff" onclick="aSt()">+ Стикер</button></div>
+  <div style="margin-top:8px"><input id="b-nick" class="inp" placeholder="Ник игрока для бана...">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px"><button class="xs" style="background:#dc2626;color:#fff" onclick="ban(7)">Бан 7д</button><button class="xs" style="background:#b91c1c;color:#fff" onclick="ban(10)">Бан 10д</button><button class="xs" style="background:#7f1d1d;color:#fff" onclick="ban(365)">Бан 365д</button></div>
+  </div>
+  <button class="btn" style="background:#374151" onclick="closeM('m-adm')">Закрыть</button>
+</div></div>
+<script>
+const CITIES=["🇷🇺 Москва","🇷🇺 Питер","🇧🇾 Минск","🇰🇿 Алматы","🇺🇸 Нью-Йорк","🇬🇧 Лондон","🇩🇪 Берлин","🇯🇵 Токио","🇰🇷 Сеул","🇦🇪 Дубай"];
+const ST=[
+{n:"Снежинка",i:"❄️",r:"RARE"},{n:"Снеговик",i:"⛄",r:"RARE"},{n:"Лёд",i:"🧊",r:"RARE"},{n:"Пингвин",i:"🐧",r:"RARE"},{n:"Варежка",i:"🧤",r:"RARE"},
+{n:"Шарф",i:"🧣",r:"RARE"},{n:"Коньки",i:"⛸️",r:"RARE"},{n:"Санки",i:"🛷",r:"RARE"},{n:"Метель",i:"🌨️",r:"RARE"},{n:"Чип",i:"💾",r:"RARE"},
+{n:"Геймпад",i:"🎮",r:"RARE"},{n:"Батарея",i:"🔋",r:"RARE"},{n:"Кулер",i:"🌀",r:"RARE"},{n:"Молния",i:"⚡",r:"RARE"},{n:"Звезда",i:"⭐",r:"RARE"},
+{n:"Кибер-Ёлка",i:"🎄",r:"EPIC"},{n:"Подарок",i:"🎁",r:"EPIC"},{n:"Олень",i:"🦌",r:"EPIC"},{n:"Медведь",i:"🐻‍❄️",r:"EPIC"},{n:"Салют",i:"🎉",r:"EPIC"},
+{n:"Комета",i:"☄️",r:"EPIC"},{n:"Робот",i:"🤖",r:"EPIC"},{n:"Череп",i:"💀",r:"EPIC"},{n:"Ракета",i:"🚀",r:"EPIC"},{n:"Пламя",i:"🔥",r:"EPIC"},
+{n:"Кристалл",i:"🔮",r:"EPIC"},{n:"Волк",i:"🐺",r:"EPIC"},{n:"Дед Мороз",i:"🎅",r:"LEGEND"},{n:"Снегурочка",i:"🤶",r:"LEGEND"},{n:"Дракон",i:"🐉",r:"LEGEND"},
+{n:"Корона",i:"👑",r:"LEGEND"},{n:"Алмаз",i:"💎",r:"LEGEND"},{n:"Кубок",i:"🏆",r:"LEGEND"},{n:"Мозг ИИ",i:"🧠",r:"LEGEND"},{n:"Феникс",i:"🦅",r:"LEGEND"},
+{n:"Сатурн",i:"🪐",r:"LEGEND"},{n:"Пришелец",i:"👽",r:"LEGEND"},{n:"OG Фимка",i:"🔱",r:"OG"},{n:"OG Босс",i:"⚜️",r:"OG"},{n:"OG 31.12",i:"🎆",r:"OG"},
+{n:"OG Титан",i:"🛡️",r:"OG"},{n:"OG Звезда",i:"🌟",r:"OG"},{n:"OG Дыра",i:"🌀",r:"OG"},{n:"OG Вечность",i:"♾️",r:"OG"},{n:"OG Лев",i:"🦁",r:"OG"}
+];
+const EVS=["Снегопад","Новый Год","Дед Мороз","Ледяной Шторм","Кибер-Зима","День Геймера","Крипто-Бум","Ночь Сборщиков","Взлом Банка","Стрим Блогера","IT Expo","Подарок Фимки","Золотой Дождь","Рождество","Старый НГ","Турнир Консолей","Битва Смартфонов","Марафон Ноутов","Мега Сборка","Северное Сияние","Космос Запуск","VIP Выходные","Легенд Дроп","OG Раздача","Снежная Лавина","Ультра Буст","Антивирус","ДР Игры","Зимний Спринт","Черная Пятница","Подарок Разраба","Час Миллионера","Ледяной Дракон","Киберпанк","Секрет Склад","Пришельцы","Олимпиада ПК","Разгон 9000","Карнавал","Битва Городов","Матрица","Король Приём","Феникс","Арктик Экспресс","День Коопа","Звёздный Дождь","Турбо-Охлад","Титаны","Бесконечность","ФИНАЛ 2026"].map((n,i)=>({name:(i+1)+". "+n,mult:i%5===0?4:i%3===0?3:2,bonus:(i+1)*5000,vip:i%4===0?3:0,rar:i%5===0?"OG":i%3===0?"LEGEND":i%2===0?"EPIC":"",txt:"🎉 ИВЕНТ «"+n.toUpperCase()+"»! Всем x"+(i%5===0?4:i%3===0?3:2)+" и +"+((i+1)*5000).toLocaleString()+" ₽!"}));
+const DEV={
+con:{n:"Консоль",sl:[["body","Корпус"],["gpu","Чип GPU"],["scr","Экран"],["stk","Стики"]],p:{body:[{id:"c1",n:"Slim White",pr:6000,v:0},{id:"c2",n:"Pro Black",pr:11000,v:0},{id:"c3",n:"VIP Carbon",pr:45000,v:1}],gpu:[{id:"g1",n:"RDNA 8TF",pr:12000,v:0},{id:"g2",n:"4K RayTracing",pr:24000,v:0},{id:"g3",n:"VIP Quantum 8K",pr:85000,v:1}],scr:[{id:"s1",n:"IPS 7\" 60Hz",pr:5500,v:0},{id:"s2",n:"OLED 8\" 120Hz",pr:12500,v:0},{id:"s3",n:"VIP MicroLED",pr:40000,v:1}],stk:[{id:"k1",n:"Hall Effect",pr:3200,v:0},{id:"k2",n:"Pro RGB",pr:6800,v:0},{id:"k3",n:"VIP Elite",pr:25000,v:1}]}},
+pc:{n:"ПК",sl:[["body","Корпус"],["cpu","Процессор"],["gpu","Видеокарта"],["ram","ОЗУ"]],p:{body:[{id:"p1",n:"MidiTower",pr:8000,v:0},{id:"p2",n:"VIP HyperCube",pr:55000,v:1}],cpu:[{id:"p3",n:"Core i7-14700K",pr:28000,v:0},{id:"p4",n:"VIP Threadripper",pr:110000,v:1}],gpu:[{id:"p5",n:"RTX 4070 Super",pr:45000,v:0},{id:"p6",n:"VIP RTX 5090 Ti",pr:180000,v:1}],ram:[{id:"p7",n:"32GB DDR5",pr:12000,v:0},{id:"p8",n:"VIP 128GB Gold",pr:65000,v:1}]}},
+ph:{n:"Телефон",sl:[["body","Корпус"],["cpu","Чип"],["scr","Дисплей"],["cam","Камера"]],p:{body:[{id:"m1",n:"Алюминий",pr:5000,v:0},{id:"m2",n:"VIP Золото",pr:40000,v:1}],cpu:[{id:"m3",n:"Snapdragon 8",pr:14000,v:0},{id:"m4",n:"VIP Quantum X",pr:50000,v:1}],scr:[{id:"m5",n:"AMOLED 120Hz",pr:8000,v:0},{id:"m6",n:"VIP Sapphire",pr:35000,v:1}],cam:[{id:"m7",n:"108 МП",pr:7000,v:0},{id:"m8",n:"VIP 200 МП",pr:32000,v:1}]}},
+lp:{n:"Ноутбук",sl:[["body","Корпус"],["cpu","Процессор"],["gpu","Видеочип"],["scr","Экран"]],p:{body:[{id:"l1",n:"Металл Slim",pr:10000,v:0},{id:"l2",n:"VIP Карбон",pr:55000,v:1}],cpu:[{id:"l3",n:"Ryzen 9",pr:22000,v:0},{id:"l4",n:"VIP Ultra X9",pr:75000,v:1}],gpu:[{id:"l5",n:"RTX 4060",pr:30000,v:0},{id:"l6",n:"VIP RTX 5080",pr:95000,v:1}],scr:[{id:"l7",n:"16\" QHD",pr:11000,v:0},{id:"l8",n:"VIP MiniLED",pr:48000,v:1}]}}
+};
+let S={reg:0,nick:"Danil_Pro",comp:"Моя IT-Студия",city:"🇷🇺 Москва",bday:"",bY:0,money:150000,sold:0,vipD:0,vipI:0,mult:1,d31:0,dev:"con",sub:"body",bld:{},stS:[],coop:null,mySt:[ST[0],ST[15],ST[27],ST[37]],pl:[{n:"Artem_PC",c:"🇷🇺 Москва",v:0,f:0,b:0,col:"#38bdf8",st:"❄️",t:"ПК: RTX 4070"},{n:"Max_Builder",c:"🇷🇺 Питер",v:1,f:0,b:0,col:"#fbbf24",st:"👑",t:"ПК: VIP 5090 Ti"},{n:"Kenji_Tokyo",c:"🇯🇵 Токио",v:1,f:0,b:0,col:"#ec4899",st:"🐉",t:"Консоль: OLED"},{n:"Alex_NY",c:"🇺🇸 Нью-Йорк",v:0,f:0,b:0,col:"#4ade80",st:"🚀",t:"Ноутбук: Ryzen 9"}],bans:{}};
+try{const d=localStorage.getItem("it_v5");if(d)S=Object.assign(S,JSON.parse(d));}catch(e){}
+function save(){try{localStorage.setItem("it_v5",JSON.stringify(S));}catch(e){}}
+let tm=null;function toast(t){const e=document.getElementById("toast");document.getElementById("toast-t").textContent=t;e.classList.add("show");clearTimeout(tm);tm=setTimeout(()=>e.classList.remove("show"),8000);}
+function chat(t,bg){const b=document.getElementById("chat"),d=document.createElement("div");d.style.cssText="padding:5px 8px;border-radius:6px;margin-bottom:4px;background:"+(bg||"#1c222d");d.textContent=t;b.appendChild(d);b.scrollTop=b.scrollHeight;}
+function openM(id){document.getElementById(id).classList.add("open");}
+function closeM(id){document.getElementById(id).classList.remove("open");}
+function doReg(){const n=document.getElementById("r-n").value.trim(),c=document.getElementById("r-c").value.trim();if(!n||!c)return alert("Введи ник и компанию!");S.reg=1;S.nick=n;S.comp=c;S.city=document.getElementById("r-city").value;S.bday=document.getElementById("r-b").value;closeM("m-reg");save();ui();chkBday();}
+function bdayG(a){if(!S.vipI)S.vipD=Math.max(S.vipD,21);const og=ST.filter(x=>x.r==="OG")[Math.floor(Math.random()*8)];S.mySt.push(og);save();ui();const m="🎂 С ДНЁМ РОЖДЕНИЯ, "+S.nick+"! Подарок: VIP 3 недели (21д) + OG "+og.i+" "+og.n+"!";toast(m);chat(m,"rgba(245,158,11,.25)");if(!a)alert(m);}
+function chkBday(){if(!S.bday)return;const d=new Date(),p=S.bday.split("-");if(p.length===3&&+p[1]===(d.getMonth()+1)&&+p[2]===d.getDate()&&S.bY!==d.getFullYear()){S.bY=d.getFullYear();bdayG(0);}}
+function ev31(a){S.d31=1;S.money+=100000;if(!S.vipI)S.vipD=Math.max(S.vipD,7);const og=ST.filter(x=>x.r==="OG")[Math.floor(Math.random()*8)];S.mySt.push(og);S.pl.forEach(p=>{if(!p.b){p.v=1;p.col="#fbbf24";}});save();ui();rPl();if(a)closeM("m-adm");const m="🌍 ИВЕНТ ВСЕЕЕМ ГОРОДАМ МИРА! Всем VIP 7д, OG "+og.i+" и +100 000 ₽!";toast(m);chat(m,"rgba(239,68,68,.25)");}
+setInterval(()=>{const n=new Date(),t=new Date(n.getFullYear(),11,31,18,0,0),df=t-n,el=document.getElementById("ev-t");if(df<=0){el.textContent="🎄 ИВЕНТ 31.12 АКТИВЕН!";if(!S.d31)ev31(0);return;}el.textContent="🎄 31.12 18:00 ("+Math.floor(df/86400000)+"д "+Math.floor(df/3600000%24)+"ч "+Math.floor(df/60000%60)+"м): VIP 7д+OG+100к";},1000);
+function openSrv(){rPl();openM("m-srv");}
+function rPl(){const f=document.getElementById("s-city").value,mc=(S.vipI||S.vipD>0)?"#fbbf24":"#38bdf8";const all=[{n:S.nick+" (Ты)",c:S.city,v:(S.vipI||S.vipD>0),f:1,b:0,me:1,col:mc,st:S.stS[0]?S.stS[0].i:"❄️",t:DEV[S.dev].n}].concat(S.pl.filter(p=>f==="ALL"||p.c===f));document.getElementById("p-list").innerHTML=all.map(p=>{const i=S.pl.findIndex(x=>x.n===p.n);const b=(!p.me&&!p.b)?'<div style="display:flex;gap:4px;margin-top:4px"><button class="xs" style="background:#10b981;color:#fff" onclick="doCoop('+i+')">🤝 Кооп</button><button class="xs" style="background:#fbbf24;color:#000" onclick="gDr('+i+')">🎂 VIP 3нед+OG</button><button class="xs" style="background:#ef4444;color:#fff" onclick="S.pl['+i+'].f=1;save();rPl()">🔥 Фимку</button></div>':'';return'<div class="pcard"><div style="width:46px;height:52px;border:1.5px solid '+p.col+';border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;background:#0b0e14">🖥️'+p.st+'</div><div style="flex:1"><b style="font-size:13px">'+p.n+(p.v?' 👑':'')+(p.f?' 🔥':'')+(p.b?' 🚫БАН('+p.b+'д)':'')+'</b><div style="font-size:10px;color:var(--muted)">'+p.c+' • '+p.t+'</div>'+b+'</div></div>';}).join("");}
+function doCoop(i){const f=S.pl[i];if(!f||f.b)return;S.coop=f;closeM("m-srv");const d=DEV[S.dev],em=d.sl.find(s=>!S.bld[s[0]]);if(em)S.bld[em[0]]=d.p[em[0]][0];save();ui();}
+function addF(){const n=prompt("Ник друга:");if(n&&n.trim()){S.pl.unshift({n:n.trim(),c:CITIES[0],v:0,f:0,b:S.bans[n.trim().toLowerCase()]||0,col:"#38bdf8",st:"❄️",t:"Новый ПК"});save();rPl();}}
+function gDr(i){if(S.money<500000)return alert("Нужно 500 000 ₽!");S.money-=500000;const p=S.pl[i];p.v=1;p.col="#fbbf24";const og=ST.filter(x=>x.r==="OG")[0];p.st=og.i;save();ui();rPl();chat("🎂 Подарок "+p.n+": VIP 3 нед + OG "+og.i,"rgba(245,158,11,.25)");}
+function sChat(){const inp=document.getElementById("c-inp"),t=inp.value.trim();if(!t)return;if(S.bans[S.nick.toLowerCase()])return alert("Вы забанены!");chat(S.nick+": "+t,"#1d4ed8");inp.value="";}
+function setD(k,b){S.dev=k;S.bld={};S.stS=[];S.sub=DEV[k].sl[0][0];document.querySelectorAll(".tab").forEach(x=>x.classList.remove("act"));b.classList.add("act");save();ui();}
+function setSub(k){S.sub=k;rSub();rGrid();}
+function rSub(){const d=DEV[S.dev];let h=d.sl.map(s=>'<button class="tab '+(S.sub===s[0]?'sub':'')+'" onclick="setSub(\''+s[0]+'\')">'+s[1]+'</button>').join("");h+='<button class="tab '+(S.sub==='st'?'sub':'')+'" onclick="setSub(\'st\')">✨ Стикеры</button><button class="tab" style="color:var(--gold)" onclick="setSub(\'vip\')">👑 VIP</button><button class="tab '+(S.sub==='sell'?'sub':'')+'" onclick="setSub(\'sell\')">💰 Продать</button>';document.getElementById("sub-tabs").innerHTML=h;}
+function rSlots(){const d=DEV[S.dev];document.getElementById("slots").innerHTML=d.sl.map(s=>{const it=S.bld[s[0]];return'<div style="display:flex;justify-content:space-between;border-bottom:1px solid #1f2937;padding:4px 0;font-size:12px"><span>'+s[1]+':</span><b styl
+  function rGrid(){const g=document.getElementById("grid"),d=DEV[S.dev],t=S.sub;if(d.p[t]){g.innerHTML=d.p[t].map(x=>'<div class="card '+(x.v?'vip':'')+'" onclick="put(\''+t+'\',\''+x.id+'\')"><b>'+x.n+'</b><br><span style="color:var(--gold)">'+x.pr.toLocaleString()+' ₽</span></div>').join("");return;}if(t==="vip"){let a=[];Object.keys(d.p).forEach(k=>d.p[k].filter(x=>x.v).forEach(x=>a.push(Object.assign({},x,{k:k}))));g.innerHTML=a.map(x=>'<div class="card vip" onclick="put(\''+x.k+'\',\''+x.id+'\')"><b>👑 '+x.n+'</b><br><span style="color:var(--gold)">'+x.pr.toLocaleString()+' ₽</span></div>').join("");return;}if(t==="st"){let h='<div class="card" style="grid-column:span 2" onclick="buyB()">🎁 <b>Кейс стикеров (45 видов)</b> — 5 000 ₽</div>';h+=S.mySt.map((x,i)=>'<div class="card" onclick="stk('+i+')"><span style="font-size:10px;color:#93c5fd">'+x.r+'</span><div style="font-size:26px">'+x.i+'</div><b>'+x.n+'</b></div>').join("");g.innerHTML=h;return;}g.innerHTML='<div class="card" style="grid-column:span 2"><b>Продажа: '+d.n+'</b><button class="btn" style="background:var(--green)" onclick="sell()">💰 Продать</button><button class="btn" style="background:#dc2626" onclick="S.bld={};S.stS=[];save();ui()">🗑️ Очистить</button></div>';}
+function put(k,id){const x=DEV[S.dev].p[k].find(i=>i.id===id);if(!x)return;if(x.v&&!(S.vipI||S.vipD>0))return alert("🔒 Нужен VIP!");if(S.money<x.pr)return alert("Не хватает денег!");S.money-=x.pr;S.bld[k]=x;save();ui();}
+function buyB(){if(S.money<5000)return alert("Нужно 5 000 ₽!");S.money-=5000;const w=ST[Math.floor(Math.random()*ST.length)];S.mySt.push(w);save();ui();alert("🎁 Выпал: "+w.i+" "+w.n);}
+function stk(i){if(!Object.keys(S.bld).length)return alert("Поставь корпус!");S.stS.push(S.mySt[i]);S.mySt.splice(i,1);save();ui();}
+function sell(){const d=DEV[S.dev];if(Object.keys(S.bld).length<d.sl.length)return alert("Установи все 4 детали!");let c=0;Object.values(S.bld).forEach(x=>c+=x.pr);let pr=Math.round(c*1.45)+(S.stS.length*5000);if(S.vipI||S.vipD>0)pr=Math.round(pr*1.5);if(S.coop)pr=Math.round(pr*1.3);pr=Math.round(pr*S.mult);S.money+=pr;S.sold++;S.bld={};S.stS=[];save();ui();alert("🎉 Продано за "+pr.toLocaleString()+" ₽!");}
+function buyV(){if(S.vipI)return alert("Уже есть!");if(S.money<1000000)return alert("Нужно 1 000 000 ₽!");S.money-=1000000;S.vipI=1;closeM("m-vip");save();ui();}
+let taps=0,tT=null;function tapC(){taps++;clearTimeout(tT);tT=setTimeout(()=>taps=0,2000);if(taps>=5){taps=0;openM("m-sec");}}
+function chkA(){if(document.getElementById("sp").value.trim().toUpperCase()==="ADMIN2026"&&document.getElementById("sw").value.trim().toUpperCase()==="WINTER"){closeM("m-sec");document.getElementById("ev-grid").innerHTML=EVS.map((e,i)=>'<button class="xs" style="background:#1e293b;color:#fde047;text-align:left" onclick="runE('+i+')">'+e.name+'</button>').join("");document.getElementById("a-st").innerHTML=ST.map((s,i)=>'<option value="'+i+'">['+s.r+'] '+s.i+' '+s.n+'</option>').join("");openM("m-adm");}else alert("Неверно! (ADMIN2026 / WINTER)");}
+function aSay(){const t=document.getElementById("a-say").value.trim();if(!t)return;const m="📢 АДМИН ["+S.nick+"]: "+t;document.getElementById("a-say").value="";closeM("m-adm");toast(m);chat(m,"rgba(245,158,11,.25)");}
+function runE(i){const e=EVS[i];S.mult=e.mult;S.money+=e.bonus;if(e.vip&&!S.vipI)S.vipD=Math.max(S.vipD,e.vip);if(e.rar){const p=ST.filter(x=>x.r===e.rar);S.mySt.push(p[Math.floor(Math.random()*p.length)]);}closeM("m-adm");save();ui();toast(e.txt);chat(e.txt,"rgba(245,158,11,.25)");}
+function runE(i){const e=EVS[i];S.mult=e.mult;S.money+=e.bonus;if(e.vip&&!S.vipI)S.vipD=Math.max(S.vipD,e.vip);if(e.rar){const p=ST.filter(x=>x.r===e.rar);S.mySt.push(p[Math.floor(Math.random()*p.length)]);}closeM("m-adm");save();ui();toast(e.txt);chat(e.txt,"rgba(245,158,11,.25)");}
+function aSt(){const s=ST[document.getElementById("a-st").value];S.mySt.push(s);save();ui();alert("Выдан: "+s.i+" "+s.n);}
+function ban(d){const n=document.getElementById("b-nick").value.trim();if(!n)return;S.bans[n.toLowerCase()]=d;const p=S.pl.find(x=>x.n.toLowerCase()===n.toLowerCase());if(p)p.b=d;save();rPl();toast("🔨 АДМИН ЗАБАНИЛ "+n+" НА "+d+" ДН.!");}
+function ui(){document.getElementById("u-m").textContent=S.money.toLocaleString()+" ₽";document.getElementById("u-s").textContent=S.sold;document.getElementById("u-x").textContent="x"+S.mult;document.getElementById("u-comp").textContent=S.comp;document.getElementById("u-city").textContent=S.city.split(" ")[1]||S.city;const v=document.getElementById("u-vip");if(S.vipI){v.style.display="inline";v.textContent="VIP ∞";}else if(S.vipD>0){v.style.display="inline";v.textContent="VIP "+S.vipD+"д";}else v.style.display="none";document.getElementById("coop-b").style.display=S.coop?"flex":"none";if(S.coop)document.getElementById("coop-n").textContent=S.coop.n;rSlots();rSub();rGrid();}
+const opts=CITIES.map(c=>'<option value="'+c+'">'+c+'</option>').join("");document.getElementById("r-city").innerHTML=opts;document.getElementById("s-city").innerHTML='<option value="ALL">🌐 Весь мир</option>'+opts;document.getElementById("r-b").value=new Date().toISOString().split("T")[0];
+if(!S.reg)openM("m-reg");else chkBday();ui();
+// 1. ПАДАЮЩИЙ СНЕГ НА ВЕСЬ ЭКРАН
+const sc=document.createElement("canvas");
+sc.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:999";
+document.body.appendChild(sc);
+const sx=sc.getContext("2d");let fl=[];
+function rSn(){sc.width=window.innerWidth;sc.height=window.innerHeight;}
+window.addEventListener("resize",rSn);rSn();
+for(let i=0;i<40;i++)fl.push({x:Math.random()*sc.width,y:Math.random()*sc.height,r:Math.random()*2.5+1,d:Math.random()*.8+.4});
+function dSn(){
+  sx.clearRect(0,0,sc.width,sc.height);sx.fillStyle="rgba(255,255,255,.7)";sx.beginPath();
+  fl.forEach(f=>{sx.moveTo(f.x,f.y);sx.arc(f.x,f.y,f.r,0,Math.PI*2);f.y+=f.d;if(f.y>sc.height){f.y=-5;f.x=Math.random()*sc.width;}});
+  sx.fill();requestAnimationFrame(dSn);
+}
+dSn();
+
+// 2. РАСШИРЕННЫЙ ГЕЙМПЛЕЙ: ЗАКАЗЫ КЛИЕНТОВ, РЕКЛАМА И ТЕСТ FPS
+S.rep=S.rep||1;S.ord=S.ord||null;
+const origRSub=rSub,origRGrid=rGrid;
+rSub=function(){
+  origRSub();
+  const st=document.getElementById("sub-tabs");
+  st.innerHTML='<button class="tab '+(S.sub==='ord'?'sub':'')+'" onclick="setSub(\'ord\')">📋 Заказы</button><button class="tab '+(S.sub==='ad'?'sub':'')+'" onclick="setSub(\'ad\')">📣 Реклама (x'+S.rep.toFixed(1)+')</button>'+st.innerHTML;
+};
+rGrid=function(){
+  const g=document.getElementById("grid"),d=DEV[S.dev];
+  if(S.sub==="ord"){
+    if(!S.ord){
+      const devs=["con","pc","ph","lp"],dk=devs[Math.floor(Math.random()*4)],bonus=Math.floor(Math.random()*25000)+15000;
+      S.ord={dev:dk,name:DEV[dk].n,bonus:bonus};save();
+    }
+    g.innerHTML='<div class="card" style="grid-column:span 2;border-color:#10b981"><div style="font-size:26px">📩</div><b>Заказ от клиента: Собрать '+S.ord.name+'</b><p style="font-size:12px;color:#9ca3af;margin:6px 0">Собери полный комплект для «'+S.ord.name+'» и продай, чтобы забрать премию!</p><div style="color:#4ade80;font-weight:900;margin-bottom:8px">Премия: +'+S.ord.bonus.toLocaleString()+' ₽</div><button class="btn" style="background:#2563eb" onclick="newOrd()">🔄 Другой заказ</button></div>';
+    return;
+  }
+  if(S.sub==="ad"){
+    const adCost=Math.round(15000*S.rep);
+    g.innerHTML='<div class="card" style="grid-column:span 2;border-color:#a855f7"><div style="font-size:26px">📢</div><b>Рекламная кампания студии</b><p style="font-size:12px;color:#9ca3af;margin:6px 0">Повышает множитель цен на все твои устройства! Текущий рейтинг: <b>x'+S.rep.toFixed(1)+'</b></p><button class="btn" style="background:#9333ea" onclick="buyAd('+adCost+')">🚀 Запустить рекламу ('+adCost.toLocaleString()+' ₽)</button></div>';
+    return;
+  }
+  origRGrid();
+  if(S.sub==="sell"){
+    g.innerHTML+='<div class="card" style="grid-column:span 2;margin-top:4px"><button class="btn" style="background:#2563eb;margin-top:0" onclick="runTest()">🎮 Запустить Бенчмарк (Тест FPS)</button><div id="fps-res" style="font-size:12px;color:#fde047;margin-top:6px;font-weight:800"></div></div>';
+  }
+};
+function newOrd(){const devs=["con","pc","ph","lp"],dk=devs[Math.floor(Math.random()*4)];S.ord={dev:dk,name:DEV[dk].n,bonus:Math.floor(Math.random()*30000)+15000};save();rGrid();}
+function buyAd(c){if(S.money<c)return alert("Не хватает денег!");S.money-=c;S.rep=+(S.rep+0.2).toFixed(1);save();ui();toast("📣 Рейтинг студии вырос до x"+S.rep+"!");}
+function runTest(){
+  const cnt=Object.keys(S.bld).length;if(!cnt)return alert("Сначала установи детали в стенд!");
+  const fps=cnt*65+Math.floor(Math.random()*40)+(S.vipI||S.vipD>0?120:0);
+  document.getElementById("fps-res").textContent="⚡ Тест пройден: "+fps+" FPS | Стабильность 100%!";
+}
+const origSell=sell;
+sell=function(){
+  const curDev=S.dev;
+  let ordBonus=0;
+  if(S.ord&&S.ord.dev===curDev&&Object.keys(S.bld).length>=DEV[curDev].sl.length){ordBonus=S.ord.bonus;S.ord=null;}
+  const before=S.money;
+  origSell();
+  if(S.money>before){
+    const extra=Math.round((S.money-before)*(S.rep-1))+ordBonus;
+    S.money+=extra;save();ui();
+    if(ordBonus)toast("✅ ЗАКАЗ ВЫПОЛНЕН! Премия +"+ordBonus.toLocaleString()+" ₽!");
+  }
+};
+ui();
+document.getElementById("sp").placeholder = "Введи пароль";
+document.getElementById("sw").placeholder = "Введи секретное слово";
+chkA = function() {
+  if (document.getElementById("sp").value.trim().toUpperCase() === "ADMIN2026" && document.getElementById("sw").value.trim().toUpperCase() === "WINTER") {
+    closeM("m-sec");
+    document.getElementById("sp").value = "";
+    document.getElementById("sw").value = "";
+    document.getElementById("ev-grid").innerHTML = EVS.map((e, i) => '<button class="xs" style="background:#1e293b;color:#fde047;text-align:left" onclick="runE(' + i + ')">' + e.name + '</button>').join("");
+    document.getElementById("a-st").innerHTML = ST.map((s, i) => '<option value="' + i + '">[' + s.r + '] ' + s.i + ' ' + s.n + '</option>').join("");
+    openM("m-adm");
+  } else {
+    alert("❌ Доступ запрещён!");
+  }
+};
+// ВСТРОЕННЫЙ ЖИВОЙ ОНЛАЙН МЕЖДУ ТЕЛЕФОНАМИ (БЕЗ БОТОВ)
+S.pl = []; // Убираем ботов — оставляем только реальных игроков
+const NET_URL = "https://ntfy.sh";
+
+function sendNet(data) {
+  fetch(NET_URL, { method: "POST", body: JSON.stringify(data) }).catch(() => {});
+}
+
+// Слушаем действия всех реальных игроков в реальном времени
+const es = new EventSource(NET_URL + "/sse");
+es.onmessage = function(e) {
+  try {
+    const raw = JSON.parse(e.data);
+    if (raw.event !== "message") return;
+    const m = JSON.parse(raw.message);
+    if (!m || m.from === S.nick) return;
+
+    if (m.type === "ping") {
+      const idx = S.pl.findIndex(x => x.n === m.p.n);
+      m.p.ts = Date.now();
+      if (idx >= 0) S.pl[idx] = m.p; else S.pl.push(m.p);
+      S.pl = S.pl.filter(x => Date.now() - x.ts < 30000);
+      if (document.getElementById("m-srv").classList.contains("open")) rPl();
+    }
+    if (m.type === "chat") chat(m.from + " [" + m.city + "]: " + m.txt, "#1c222d");
+    if (m.type === "adm_say") { toast(m.txt); chat(m.txt, "rgba(245,158,11,.25)"); }
+    if (m.type === "ev") {
+      S.mult = m.ev.mult; S.money += m.ev.bonus;
+      if (m.ev.vip && !S.vipI) S.vipD = Math.max(S.vipD, m.ev.vip);
+      save(); ui(); toast(m.ev.txt); chat(m.ev.txt, "rgba(245,158,11,.25)");
+    }
+    if (m.type === "ban" && m.target.toLowerCase() === S.nick.toLowerCase()) {
+      S.bans[S.nick.toLowerCase()] = m.days; save();
+      toast("🔨 АДМИН ЗАБАНИЛ ВАС НА " + m.days + " ДН.!");
+    }
+  } catch (err) {}
+};
+
+// Каждые 4 секунды передаём в сеть свой профиль и текущий собранный ПК
+setInterval(() => {
+  if (!S.reg) return;
+  sendNet({
+    type: "ping", from: S.nick,
+    p: {
+      n: S.nick, c: S.city, v: (S.vipI || S.vipD > 0) ? 1 : 0, f: 1,
+      b: S.bans[S.nick.toLowerCase()] || 0,
+      col: (S.vipI || S.vipD > 0) ? "#fbbf24" : "#38bdf8",
+      st: S.stS[0] ? S.stS[0].i : "❄️",
+      t: DEV[S.dev].n + " (" + Object.keys(S.bld).length + "/4)"
+    }
+  });
+}, 4000);
+
+// Подключаем реальную отправку чата, админ-надписи, ивентов и банов
+sChat = function() {
+  const inp = document.getElementById("c-inp"), t = inp.value.trim();
+  if (!t) return;
+  if (S.bans[S.nick.toLowerCase()]) return alert("🚫 Вы забанены!");
+  chat(S.nick + ": " + t, "#1d4ed8");
+  sendNet({ type: "chat", from: S.nick, city: S.city, txt: t });
+  inp.value = "";
+};
+
+const origASay = aSay;
+aSay = function() {
+  const t = document.getElementById("a-say").value.trim();
+  origASay();
+  if (t) sendNet({ type: "adm_say", from: S.nick, txt: "📢 АДМИН [" + S.nick + "]: " + t });
+};
+
+const origRunE = runE;
+runE = function(i) {
+  origRunE(i);
+  sendNet({ type: "ev", from: S.nick, ev: EVS[i] });
+};
+
+const origBan = ban;
+ban = function(d) {
+  const n = document.getElementById("b-nick").value.trim();
+  origBan(d);
+  if (n) sendNet({ type: "ban", from: S.nick, target: n, days: d });
+};
+// 1. НАСТОЯЩИЕ КАРТИНКИ (SVG) ДЛЯ ВСЕХ ДЕТАЛЕЙ И СТЕНДА
+function getPartImg(k, v) {
+  const c = v ? "#fbbf24" : "#38bdf8", bg = v ? "#422006" : "#1e293b";
+  if (k === "body") return `<svg viewBox="0 0 64 64" width="54" height="54"><rect x="14" y="6" width="36" height="52" rx="6" fill="${bg}" stroke="${c}" stroke-width="3"/><rect x="20" y="12" width="24" height="30" rx="3" fill="#0f172a" stroke="${c}" stroke-width="1.5"/><circle cx="32" cy="50" r="3" fill="${c}"/></svg>`;
+  if (k === "gpu") return `<svg viewBox="0 0 64 64" width="54" height="54"><rect x="6" y="18" width="52" height="28" rx="4" fill="${bg}" stroke="${c}" stroke-width="3"/><circle cx="21" cy="32" r="9" fill="#0f172a" stroke="${c}" stroke-width="2"/><circle cx="43" cy="32" r="9" fill="#0f172a" stroke="${c}" stroke-width="2"/><path d="M16 32h10M21 27v10M38 32h10M43 27v10" stroke="${c}" stroke-width="2"/></svg>`;
+  if (k === "cpu") return `<svg viewBox="0 0 64 64" width="54" height="54"><rect x="14" y="14" width="36" height="36" rx="5" fill="${bg}" stroke="${c}" stroke-width="3"/><rect x="22" y="22" width="20" height="20" rx="2" fill="${c}" opacity="0.85"/><path d="M10 22h4M10 32h4M10 42h4M50 22h4M50 32h4M50 42h4M22 10v4M32 10v4M42 10v4M22 50v4M32 50v4M42 50v4" stroke="${c}" stroke-width="2.5"/></svg>`;
+  if (k === "scr") return `<svg viewBox="0 0 64 64" width="54" height="54"><rect x="6" y="10" width="52" height="34" rx="4" fill="#1d4ed8" stroke="${c}" stroke-width="3"/><path d="M14 36L26 22l10 10 8-8 10 12" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M24 52h16M32 44v8" stroke="${c}" stroke-width="3"/></svg>`;
+  if (k === "stk") return `<svg viewBox="0 0 64 64" width="54" height="54"><rect x="6" y="18" width="52" height="28" rx="14" fill="${bg}" stroke="${c}" stroke-width="3"/><circle cx="20" cy="32" r="6" fill="${c}"/><circle cx="44" cy="32" r="6" fill="#ec4899"/></svg>`;
+  if (k === "cam") return `<svg viewBox="0 0 64 64" width="54" height="54"><rect x="16" y="10" width="32" height="44" rx="8" fill="${bg}" stroke="${c}" stroke-width="3"/><circle cx="32" cy="24" r="7" fill="#0f172a" stroke="${c}" stroke-width="2.5"/><circle cx="32" cy="42" r="5" fill="#0f172a" stroke="#ec4899" stroke-width="2"/></svg>`;
+  return `<svg viewBox="0 0 64 64" width="54" height="54"><rect x="16" y="8" width="12" height="48" rx="2" fill="${bg}" stroke="${c}" stroke-width="2.5"/><rect x="36" y="8" width="12" height="48" rx="2" fill="${bg}" stroke="${c}" stroke-width="2.5"/><path d="M20 16v32M40 16v32" stroke="#a855f7" stroke-width="3"/></svg>`;
+}
+
+// Отрисовка реальной картинки собранного устройства на стенде
+rSlots = function() {
+  const d = DEV[S.dev];
+  document.getElementById("slots").innerHTML = d.sl.map(s => {
+    const it = S.bld[s[0]];
+    return `<div style="display:flex;justify-content:space-between;border-bottom:1px solid #1f2937;padding:4px 0;font-size:12px"><span>${s[1]}:</span><b style="color:${it ? '#4ade80' : '#ef4444'}">${it ? it.n : '✕ Нет'}</b></div>`;
+  }).join("");
+
+  const keys = Object.keys(S.bld), drop = document.getElementById("drop");
+  if (!keys.length) {
+    drop.innerHTML = `<div style="font-size:12px;color:var(--muted)">СТОЛ ПУСТОЙ<br><b style="color:#3b82f6">Перетащи деталь сюда 👆</b></div>`;
+  } else {
+    const b = S.bld.body, c = (b && b.v) ? "#fbbf24" : "#38bdf8", bg = (b && b.v) ? "#291d0a" : "#162032";
+    const hasChip = S.bld.gpu || S.bld.cpu, hasScr = S.bld.scr || S.bld.ram || S.bld.cam, hasStk = S.bld.stk;
+    drop.innerHTML = `
+      <svg viewBox="0 0 120 130" width="115" height="125">
+        <rect x="22" y="10" width="76" height="110" rx="12" fill="${bg}" stroke="${c}" stroke-width="4"/>
+        ${hasScr ? `<rect x="30" y="18" width="60" height="44" rx="5" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2"/><path d="M36 52l14-16 12 12 10-10 12 14" fill="none" stroke="#fff" stroke-width="2"/>` : `<rect x="30" y="18" width="60" height="44" rx="5" fill="#0b0f17" stroke="#334155" stroke-dasharray="4"/>`}
+        ${hasChip ? `<rect x="34" y="68" width="52" height="24" rx="4" fill="#0f172a" stroke="#4ade80" stroke-width="2"/><circle cx="48" cy="80" r="7" fill="none" stroke="#4ade80" stroke-width="2"/><circle cx="72" cy="80" r="7" fill="none" stroke="#4ade80" stroke-width="2"/>` : ``}
+        ${hasStk ? `<circle cx="38" cy="105" r="6" fill="#ec4899"/><circle cx="82" cy="105" r="6" fill="#38bdf8"/>` : `<circle cx="60" cy="106" r="5" fill="${c}"/>`}
+      </svg>
+      <div style="position:absolute;top:4px;left:4px;right:4px;display:flex;flex-wrap:wrap;gap:3px;pointer-events:none">${S.stS.map(x => `<span style="font-size:16px">${x.i}</span>`).join("")}</div>`;
+  }
+  let cost = 0; Object.values(S.bld).forEach(x => cost += x.pr);
+  document.getElementById("u-c").textContent = cost.toLocaleString() + " ₽";
+};
+// 2. КАРТОЧКИ С КАРТИНКАМИ И ПЕРЕТАСКИВАНИЕ ПАЛЬЦЕМ В СИНЮЮ ЗОНУ
+const baseRGrid = rGrid;
+rGrid = function() {
+  const g = document.getElementById("grid"), d = DEV[S.dev], t = S.sub;
+  if (d.p[t]) {
+    g.innerHTML = d.p[t].map(x => `
+      <div class="card drag-part ${x.v ? 'vip' : ''}" data-k="${t}" data-id="${x.id}" data-v="${x.v}">
+        ${x.v ? '<div style="position:absolute;top:5px;right:5px;background:#fbbf24;color:#000;font-size:9px;font-weight:900;padding:2px 5px;border-radius:4px">VIP</div>' : ''}
+        ${getPartImg(t, x.v)}
+        <div style="font-weight:800;font-size:12px;margin:4px 0">${x.n}</div>
+        <div style="color:var(--gold);font-weight:800;font-size:13px">${x.pr.toLocaleString()} ₽</div>
+        <div style="font-size:10px;color:#60a5fa;margin-top:3px">✋ Перетащи на стол</div>
+      </div>`).join("");
+    return;
+  }
+  if (t === "vip") {
+    let a = []; Object.keys(d.p).forEach(k => d.p[k].filter(x => x.v).forEach(x => a.push(Object.assign({}, x, { k }))));
+    g.innerHTML = a.map(x => `
+      <div class="card vip drag-part" data-k="${x.k}" data-id="${x.id}" data-v="1">
+        <div style="position:absolute;top:5px;right:5px;background:#fbbf24;color:#000;font-size:9px;font-weight:900;padding:2px 5px;border-radius:4px">VIP</div>
+        ${getPartImg(x.k, 1)}
+        <div style="font-weight:800;font-size:12px;margin:4px 0">${x.n}</div>
+        <div style="color:var(--gold);font-weight:800;font-size:13px">${x.pr.toLocaleString()} ₽</div>
+        <div style="font-size:10px;color:#fbbf24;margin-top:3px">✋ Перетащи на стол</div>
+      </div>`).join("");
+    return;
+  }
+  baseRGrid();
+};
+
+// Логика перетаскивания пальцем (Touch Drag & Drop)
+let dragInfo = null, ghostEl = null, startX = 0, startY = 0;
+document.addEventListener("touchstart", e => {
+  const card = e.target.closest(".drag-part");
+  if (!card) return;
+  const touch = e.touches[0];
+  startX = touch.clientX; startY = touch.clientY;
+  dragInfo = { k: card.dataset.k, id: card.dataset.id, v: +card.dataset.v, moved: false };
+}, { passive: true });
+
+document.addEventListener("touchmove", e => {
+  if (!dragInfo) return;
+  const touch = e.touches[0];
+  if (Math.abs(touch.clientX - startX) > 10 || Math.abs(touch.clientY - startY) > 10) {
+    dragInfo.moved = true;
+    if (!ghostEl) {
+      ghostEl 
+    ghostEl.style.cssText = "position:fixed;z-index:9999;pointer-events:none;background:#1e293b;border:2px solid #38bdf8;border-radius:14px;padding:8px;box-shadow:0 10px 25px rgba(0,0,0,.8);transform:translate(-50%,-50%) scale(1.1);";
+      ghostEl.innerHTML = getPartImg(dragInfo.k, dragInfo.v);
+      document.body.appendChild(ghostEl);
+    }
+    ghostEl.style.left = touch.clientX + "px";
+    ghostEl.style.top = touch.clientY + "px";
+    const dropRect = document.getElementById("drop").getBoundingClientRect();
+    const over = touch.clientX >= dropRect.left - 20 && touch.clientX <= dropRect.right + 20 && touch.clientY >= dropRect.top - 20 && touch.clientY <= dropRect.bottom + 20;
+    document.getElementById("drop").style.borderColor = over ? "#4ade80" : "#374151";
+  }
+}, { passive: true });
+
+document.addEventListener("touchend", e => {
+  if (!dragInfo) return;
+  document.getElementById("drop").style.borderColor = "#374151";
+  if (ghostEl) { ghostEl.remove(); ghostEl = null; }
+  if (dragInfo.moved) {
+    const touch = e.changedTouches[0];
+    const dropRect = document.getElementById("drop").getBoundingClientRect();
+    if (touch.clientX >= dropRect.left - 25 && touch.clientX <= dropRect.right + 25 && touch.clientY >= dropRect.top - 25 && touch.clientY <= dropRect.bottom + 25) {
+      put(dragInfo.k, dragInfo.id);
+    }
+  } else {
+    toast("✋ Зажми деталь и перетащи её в синий стенд!");
+  }
+  dragInfo = null;
+});
+ui();
+// РАСШИРЕНИЕ КАТАЛОГА: ПО 10 ДЕТАЛЕЙ В КАЖДЫЙ СЛОТ (7 ОБЫЧНЫХ + 3 VIP)
+(function expandCatalog10() {
+  const tiers = [
+    { tag: "Lite", mult: 0.7, vip: 0 },
+    { tag: "Base", mult: 1.0, vip: 0 },
+    { tag: "Plus", mult: 1.4, vip: 0 },
+    { tag: "Pro", mult: 1.9, vip: 0 },
+    { tag: "Ultra", mult: 2.5, vip: 0 },
+    { tag: "Max", mult: 3.2, vip: 0 },
+    { tag: "Extreme", mult: 4.0, vip: 0 },
+    { tag: "VIP Gold", mult: 6.0, vip: 1 },
+    { tag: "VIP Diamond", mult: 9.0, vip: 1 },
+    { tag: "VIP Quantum", mult: 14.0, vip: 1 }
+  ];
+
+  const baseNames = {
+    con: {
+      body: ["Slim White", "Aero Blue", "Stealth Black", "Cyber Red", "Arctic Ice", "Carbon X", "Titanium Pro", "Золотой Слиток", "Алмазный Блок", "Квантовый Монолит"],
+      gpu: ["RDNA 4TF", "RDNA 8TF", "Navi 12TF", "RayTrace 16TF", "HyperCore 24TF", "Nova 32TF", "Titan GPU 48TF", "Золотой Чип 8K", "Алмазный Рендер", "Квантовый ИИ-Чип"],
+      scr: ["LCD 6\" 60Hz", "IPS 7\" 60Hz", "IPS 7\" 90Hz", "OLED 7\" 120Hz", "OLED 8\" HDR", "AMOLED 144Hz", "MiniLED 165Hz", "Золотой OLED 240Hz", "Алмазный MicroLED", "Квантовый Голо-Экран"],
+      stk: ["Classic Pad", "Hall Effect", "Pro Grip", "Neon RGB", "Turbo Trigger", "DualSense X", "Elite Pro", "Золотые Стики", "Алмазные Стики", "Квантовые Сенсоры"]
+    },
+    pc: {
+      body: ["Office Box", "MidiTower", "AirFlow Mesh", "Tempered Glass", "Cyber Cube", "FullTower RGB", "Titan Frame", "Золотой Корпус", "Алмазный Аквариум", "Квантовый Реактор"],
+      cpu: ["Core i3-14100", "Core i5-14600K", "Ryzen 7 7800X3D", "Core i7-14700K", "Ryzen 9 7950X", "Core i9-14900KS", "Threadripper", "Золотой Xeon Pro", "Алмазный EPYC", "Квантовый Нейро-ЦП"],
+      gpu: ["RTX 4060", "RX 7700 XT", "RTX 4070 Super", "RX 7900 XTX", "RTX 4080 Super", "RTX 4090", "RTX 5090", "Золотая RTX 5090 Ti", "Алмазная Titan X", "Квантовая RTX 9090"],
+      ram: ["16GB DDR4", "32GB DDR5", "32GB RGB", "64GB DDR5", "64GB Liquid", "96GB Dominator", "128GB ECC", "Золотая ОЗУ 256GB", "Алмазная ОЗУ 512GB", "Квантовая Память 1TB"]
+    },
+    ph: {
+      body: ["Пластик Matte", "Стекло Slim", "Алюминий", "Сталь Pro", "Керамика", "Титан Grade 5", "Карбон Ultra", "Золотой Корпус 24K", "Алмазный Титан", "Квантовый Сплав"],
+      cpu: ["Helio G99", "Dimensity 8300", "Snapdragon 8s", "Snapdragon 8 Gen 3", "Apple A18 Pro", "Snapdragon 8 Elite", "Dimensity 9400", "Золотой Bionic X", "Алмазный Snap X", "Квантовый Моби-Чип"],
+      scr: ["IPS 90Hz", "OLED 120Hz", "AMOLED 120Hz", "LTPO 144Hz", "Super Retina", "Dynamic 2K", "MicroLED 165Hz", "Золотой Сапфир 4K", "Алмазный Дисплей", "Квантовый Безрамочный"],
+      cam: ["50 МП Sony", "64 МП OIS", "108 МП Pro", "108 МП Перископ", "200 МП Ultra", "Дюймовый Сенсор", "Тройная Leica", "Золотой Объектив", "Алмазный Зум 200x", "Квантовая Оптика"]
+    },
+    lp: {
+      body: ["Пластик Slim", "Металл Slim", "Алюминий Pro", "Магний Light", "Карбон Air", "Титан Book", "Броня Gaming", "Золотой Ультрабук", "Алмазный Корпус", "Квантовый Стелс"],
+      cpu: ["Core i5-13500H", "Ryzen 7 8845HS", "Core Ultra 7", "Ryzen 9 8945HS", "Core i9-14900HX", "Ryzen 9 9955HX", "Apple M4 Max", "Золотой Ultra X9", "Алмазный M4 Ultra", "Квантовый Бук-ЦП"],
+      gpu: ["RTX 4050", "RTX 4060", "RTX 4070", "RX 7900M", "RTX 4080", "RTX 4090 Mobile", "RTX 5080", "Золотая RTX 5090M", "Алмазная Quadro", "Квантовый Чип 8K"],
+      scr: ["15\" IPS 144Hz", "16\" QHD 165Hz", "16\" OLED 120Hz", "17\" QHD 240Hz", "16\" MiniLED", "18\" 4K HDR", "18\" DualScreen", "Золотой MiniLED 4K", "Алмазный OLED 360Hz", "Квантовый Экран"]
+    }
+  };
+
+  const basePrice = { body: 7000, gpu: 15000, cpu: 14000, scr: 6500, stk: 4000, ram: 8000, cam: 7500 };
+
+  Object.keys(DEV).forEach(dk => {
+    Object.keys(DEV[dk].p).forEach(sk => {
+      const names = baseNames[dk][sk];
+      const bp = basePrice[sk] || 8000;
+      DEV[dk].p[sk] = tiers.map((t, idx) => ({
+        id: dk + "_" + sk + "_" + idx,
+        n: names[idx],
+        pr: Math.round((bp * t.mult) / 500) * 500,
+        v: t.vip
+      }));
+    });
+  });
+
+  // Обновляем подсказку во вкладке VIP, чтобы было видно все 12 VIP-деталей
+  const prevRGrid = rGrid;
+  rGrid = function() {
+    prevRGrid();
+    if (S.sub === "vip") {
+      const g = document.getElementById("grid");
+      g.innerHTML = '<div style="grid-column:span 2;font-size:12px;color:#fbbf24;font-weight:800;text-align:center;padding:4px">👑 По 3 VIP-детали на каждый слот (перетащи на стенд):</div>' + g.innerHTML;
+    }
+  };
+})();
+ui();
+// ИСПРАВЛЕНИЕ ПЕРЕТАСКИВАНИЯ ДЛЯ ANDROID WEBVIEW (БЛОКИРОВКА СКРОЛЛА + ТОЧНЫЙ СБРОС)
+(function fixTouchDrop() {
+  let activeDrag = null, ghost = null, lastX = 0, lastY = 0, sx = 0, sy = 0;
+
+  document.addEventListener("touchstart", function(e) {
+    const card = e.target.closest(".drag-part");
+    if (!card) return;
+    const t = e.touches[0];
+    sx = lastX = t.clientX;
+    sy = lastY = t.clientY;
+    activeDrag = { k: card.dataset.k, id: card.dataset.id, v: +card.dataset.v, moved: false };
+  }, { passive: true });
+
+  document.addEventListener("touchmove", function(e) {
+    if (!activeDrag) return;
+    const t = e.touches[0];
+    lastX = t.clientX;
+    lastY = t.clientY;
+
+    if (Math.abs(lastX - sx) > 8 || Math.abs(lastY - sy) > 8) {
+      activeDrag.moved = true;
+      // Отключаем прокрутку экрана, пока палец тащит деталь!
+      if (e.cancelable) e.preventDefault();
+
+      if (!ghost) {
+        ghost = document.createElement("div");
+        ghost.style.cssText = "position:fixed;z-index:99999;pointer-events:none;background:#1e293b;border:2px solid #4ade80;border-radius:14px;padding:8px;box-shadow:0 10px 25px rgba(0,0,0,.9);transform:translate(-50%,-50%) scale(1.15);";
+        ghost.innerHTML = getPartImg(activeDrag.k, activeDrag.v);
+        document.body.appendChild(ghost);
+      }
+      ghost.style.left = lastX + "px";
+      ghost.style.top = lastY + "px";
+
+      const drop = document.getElementById("drop");
+      const r = drop.getBoundingClientRect();
+      const inside = lastX >= r.left - 40 && lastX <= r.right + 40 && lastY >= r.top - 40 && lastY <= r.bottom + 40;
+      drop.style.borderColor = inside ? "#4ade80" : "#3b82f6";
+      drop.style.background = inside ? "rgba(16,185,129,0.18)" : "#0b0f17";
+    }
+  }, { passive: false });
+
+  function finishDrag() {
+    if (!activeDrag) return;
+    const drop = document.getElementById("drop");
+    drop.style.borderColor = "#374151";
+    drop.style.background = "#0b0f17";
+    if (ghost) { ghost.remove(); ghost = null; }
+
+    if (activeDrag.moved) {
+      const r = drop.getBoundingClientRect();
+      // Устанавливаем деталь, если палец отпущен в области стенда (с запасом 45px)
+      if (lastX >= r.left - 45 && lastX <= r.right + 45 && lastY >= r.top - 45 && lastY <= r.bottom + 45) {
+        put(activeDrag.k, activeDrag.id);
+      }
+    }
+    activeDrag = null;
+  }
+
+  document.addEventListener("touchend", finishDrag);
+  document.addEventListener("touchcancel", finishDrag);
+})();
+// СТАРТОВЫЙ БАЛАНС 250 000 ₽ И ДОСТУПНЫЕ ЦЕНЫ НА ДЕТАЛИ
+(function updateMoneyAndPrices() {
+  if (S.money < 250000) {
+    S.money = 250000;
+  }
+
+  const newTiers = [
+    { mult: 0.25, vip: 0 }, // 1. Самая доступная (от ~1 500 ₽)
+    { mult: 0.4,  vip: 0 }, // 2
+    { mult: 0.6,  vip: 0 }, // 3
+    { mult: 0.85, vip: 0 }, // 4
+    { mult: 1.15, vip: 0 }, // 5
+    { mult: 1.5,  vip: 0 }, // 6
+    { mult: 2.0,  vip: 0 }, // 7
+    { mult: 3.0,  vip: 1 }, // 8. VIP Gold
+    { mult: 4.5,  vip: 1 }, // 9. VIP Diamond
+    { mult: 6.5,  vip: 1 }  // 10. VIP Quantum
+  ];
+
+  const basePrice = { body: 6000, gpu: 10000, cpu: 9000, scr: 5000, stk: 3500, ram: 6000, cam: 6000 };
+
+  Object.keys(DEV).forEach(dk => {
+    Object.keys(DEV[dk].p).forEach(sk => {
+      const bp = basePrice[sk] || 6000;
+      DEV[dk].p[sk].forEach((part, idx) => {
+        if (newTiers[idx]) {
+          part.pr = Math.round((bp * newTiers[idx].mult) / 500) * 500;
+        }
+      });
+    });
+  });
+
+  save();
+  ui();
+})();
+// 1. АНИМАЦИЯ ВРАЩЕНИЯ ВЕНТИЛЯТОРОВ НА ВИДЕОКАРТАХ И В СТЕНДЕ
+const animStyle = document.createElement("style");
+animStyle.textContent = `
+  @keyframes spinFan { 100% { transform: rotate(360deg); } }
+  .fan-spin { transform-box: fill-box; transform-origin: center; animation: spinFan 0.55s linear infinite; }
+`;
+document.head.appendChild(animStyle);
+
+// Обновляем картинки деталей, чтобы лопасти видеокарт и кулеров крутились
+const origGetPartImg = getPartImg;
+getPartImg = function(k, v) {
+  const c = v ? "#fbbf24" : "#38bdf8", bg = v ? "#422006" : "#1e293b";
+  if (k === "gpu") {
+    return `<svg viewBox="0 0 64 64" width="54" height="54">
+      <rect x="6" y="18" width="52" height="28" rx="4" fill="${bg}" stroke="${c}" stroke-width="3"/>
+      <circle cx="21" cy="32" r="9" fill="#0f172a" stroke="${c}" stroke-width="2"/>
+      <path class="fan-spin" d="M15 32h12M21 26v12M17 28l8 8M25 28l-8 8" stroke="${c}" stroke-width="2"/>
+      <circle cx="43" cy="32" r="9" fill="#0f172a" stroke="${c}" stroke-width="2"/>
+      <path class="fan-spin" d="M37 32h12M43 26v12M39 28l8 8M47 28l-8 8" stroke="${c}" stroke-width="2"/>
+    </svg>`;
+  }
+  return origGetPartImg(k, v);
+};
+
+// Добавляем вращающиеся вентиляторы видеокарты внутрь собранного устройства на стенде
+const origRSlotsAnim = rSlots;
+rSlots = function() {
+  origRSlotsAnim();
+  const drop = document.getElementById("drop");
+  const svg = drop.querySelector("svg");
+  if (svg && (S.bld.gpu || S.bld.cpu)) {
+    const blades = document.createElementNS("http://w3.org", "g");
+    blades.innerHTML = `
+      <path class="fan-spin" d="M43 80h10M48 75v10M44 76l8 8M52 76l-8 8" stroke="#4ade80" stroke-width="2"/>
+      <path class="fan-spin" d="M67 80h10M72 75v10M68 76l8 8M76 76l-8 8" stroke="#4ade80" stroke-width="2"/>
+    `;
+    svg.appendChild(blades);
+  }
+};
+
+// 2. ВСТРОЕННЫЕ ЗВУКИ ДЛЯ ANDROID APK (БЕЗ ВНЕШНИХ ФАЙЛОВ)
+let audioCtx = null;
+function playSfx(type) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+
+    if (type === "install") { // Звук установки детали в слот
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(680, now + 0.14);
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+      osc.start(now); osc.stop(now + 0.15);
+    } else if (type === "coin") { // Звон монет при продаже
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(987, now);
+      osc.frequency.setValueAtTime(1318, now + 0.08);
+      gain.gain.setValueAtTime(0.3, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+      osc.start(now); osc.stop(now + 0.35);
+    } else if (type === "alert") { // Сигнал админ-объявления или ивента
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.setValueAtTime(554, now + 0.1);
+      osc.frequency.setValueAtTime(659, now + 0.2);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+      osc.start(now); osc.stop(now + 0.45);
+    }
+  } catch (e) {}
+}
+
+// Подключаем звуки к действиям в игре
+const origPutSfx = put;
+put = function(k, id) {
+  const before = Object.keys(S.bld).length;
+  origPutSfx(k, id);
+  if (Object.keys(S.bld).length >= before) playSfx("install");
+};
+
+const origSellSfx = sell;
+sell = function() {
+  const before = S.sold;
+  origSellSfx();
+  if (S.sold > before) playSfx("coin");
+};
+
+const origToastSfx = toast;
+toast = function(t) {
+  origToastSfx(t);
+  playSfx("alert");
+};
+
+ui();
+// ЯРКАЯ КНОПКА «👥 ДРУЗЬЯ / НАЙТИ» НА ГЛАВНОМ ЭКРАНЕ + ПОИСК И ПРИГЛАШЕНИЕ ПО НИКУ
+(function addFriendsUI() {
+  // 1. Добавляем заметную кнопку «👥 Друзья» в верхнюю панель рядом с сервером
+  const bar = document.querySelector(".bar");
+  if (bar && !document.getElementById("btn-friends-main")) {
+    const fBtn = document.createElement("button");
+    fBtn.id = "btn-friends-main";
+    fBtn.className = "btn-s";
+    fBtn.style.cssText = "background:linear-gradient(45deg,#10b981,#059669);border:1px solid #34d399;margin-left:4px";
+    fBtn.textContent = "👥 Друзья";
+    fBtn.onclick = openFriendsHub;
+    bar.appendChild(fBtn);
+  }
+
+  // 2. Создаём отдельное удобное окно «Друзья: Найти и Пригласить»
+  const modal = document.createElement("div");
+  modal.id = "m-friends";
+  modal.className = "modal";
+  modal.innerHTML = `
+    <div class="mbox">
+      <h2 style="color:#6ee7b7;margin-bottom:8px">👥 Друзья и Поиск игроков</h2>
+      <p style="font-size:12px;color:#9ca3af;margin-bottom:8px">Введи ник друга, чтобы найти его в сети и пригласить собирать ПК вместе:</p>
+      <div style="display:flex;gap:6px;margin-bottom:10px">
+        <input id="f-search-inp" class="inp" style="margin:0;flex:1" placeholder="Ник друга...">
+        <button class="xs" style="background:#10b981;color:#fff;padding:0 12px" onclick="searchAndInviteFriend()">🔍 Найти</button>
+      </div>
+      <div style="font-size:12px;font-weight:800;color:#93c5fd;margin-bottom:6px">📋 Твои друзья и игроки в сети:</div>
+      <div id="f-hub-list" style="max-height:220px;overflow-y:auto;margin-bottom:8px"></div>
+      <button class="btn" style="background:#374151" onclick="closeM('m-friends')">Закрыть</button>
+    </div>`;
+  document.body.appendChild(modal);
+})();
+
+function openFriendsHub() {
+  renderFriendsHub();
+  openM("m-friends");
+  {
+    function searchAndInviteFriend() {
+  const inp = document.getElementById("f-search-inp");
+  const nick = inp.value.trim();
+  if (!nick) return alert("Введи ник друга!");
+  inp.value = "";
+
+  // Отправляем запрос в живой онлайн (если подключён) и добавляем в список друзей
+  if (typeof sendNet === "function") {
+    sendNet({ type: "chat", from: S.nick, city: S.city, txt: "🤝 Ищет друга [" + nick + "] для совместной сборки ПК!" });
+  }
+
+  const exists = S.pl.find(x => x.n.toLowerCase() === nick.toLowerCase());
+  if (!exists) {
+    S.pl.unshift({
+      n: nick,
+      c: S.city,
+      v: 0,
+      f: 0,
+      b: S.bans[nick.toLowerCase()] || 0,
+      col: "#38bdf8",
+      st: "❄️",
+      t: "В поиске сборки"
+    });
+  }
+  save();
+  renderFriendsHub();
+  if (typeof rPl === "function") rPl();
+  toast("✅ Игрок " + nick + " добавлен! Нажми «🤝 Пригласить в кооп»");
+}
+
+function renderFriendsHub() {
+  const list = document.getElementById("f-hub-list");
+  if (!list) return;
+  if (!S.pl.length) {
+    list.innerHTML = `<div style="text-align:center;color:#9ca3af;font-size:12px;padding:16px">Пока никого нет. Введи ник друга сверху и нажми «🔍 Найти»!</div>`;
+    return;
+  }
+  list.innerHTML = S.pl.map((p, i) => `
+    <div class="pcard">
+      <div style="width:44px;height:48px;border:1.5px solid ${p.col || '#38bdf8'};border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;background:#0b0e14">🖥️${p.st || '❄️'}</div>
+      <div style="flex:1">
+        <b style="font-size:13px">${p.n} ${p.v ? '👑' : ''}</b>
+        <div style="font-size:10px;color:#9ca3af">${p.c} • ${p.t || 'Онлайн'}</div>
+        <div style="display:flex;gap:4px;margin-top:5px">
+          <button class="xs" style="background:#10b981;color:#fff" onclick="closeM('m-friends');doCoop(${i})">🤝 Пригласить в кооп</button>
+          <button class="xs" style="background:#fbbf24;color:#000" onclick="gDr(${i});renderFriendsHub()">🎂 VIP 3нед+OG</button>
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+// НАСТОЯЩЕЕ ВРАЩЕНИЕ ВЕНТИЛЯТОРОВ ЧЕРЕЗ <animateTransform> (100% РАБОТАЕТ В ANDROID APK)
+getPartImg = function(k, v) {
+  const c = v ? "#fbbf24" : "#38bdf8", bg = v ? "#422006" : "#1e293b";
+  if (k === "gpu") {
+    return `<svg viewBox="0 0 64 64" width="54" height="54">
+      <rect x="6" y="18" width="52" height="28" rx="4" fill="${bg}" stroke="${c}" stroke-width="3"/>
+      <circle cx="21" cy="32" r="9" fill="#0f172a" stroke="${c}" stroke-width="2"/>
+      <g>
+        <path d="M14 32h14M21 25v14M16 27l10 10M26 27l-10 10" stroke="${c}" stroke-width="2"/>
+        <animateTransform attributeName="transform" type="rotate" from="0 21 32" to="360 21 32" dur="0.45s" repeatCount="indefinite"/>
+      </g>
+      <circle cx="43" cy="32" r="9" fill="#0f172a" stroke="${c}" stroke-width="2"/>
+      <g>
+        <path d="M36 32h14M43 25v14M38 27l10 10M48 27l-10 10" stroke="${c}" stroke-width="2"/>
+        <animateTransform attributeName="transform" type="rotate" from="0 43 32" to="360 43 32" dur="0.45s" repeatCount="indefinite"/>
+      </g>
+    </svg>`;
+  }
+  if (k === "body") return `<svg viewBox="0 0 64 64" width="54" height="54"><rect x="14" y="6" width="36" height="52" rx="6" fill="${bg}" stroke="${c}" stroke-width="3"/><rect x="20" y="12" width="24" height="30" rx="3" fill="#0f172a" stroke="${c}" stroke-width="1.5"/><circle cx="32" cy="50" r="3" fill="${c}"/></svg>`;
+  if (k === "cpu") return `<svg viewBox="0 0 64 64" width="54" height="54"><rect x="14" y="14" width="36" height="36" rx="5" fill="${bg}" stroke="${c}" stroke-width="3"/><rect x="22" y="22" width="20" height="20" rx="2" fill="${c}" opacity="0.85"/><path d="M10 22h4M10 32h4M10 42h4M50 22h4M50 32h4M50 42h4M22 10v4M32 10v4M42 10v4M22 50v4M32 50v4M42 50v4" stroke="${c}" stroke-width="2.5"/></svg>`;
+  if (k === "scr") return `<svg viewBox="0 0 64 64" width="54" height="54"><rect x="6" y="10" width="52" height="34" rx="4" fill="#1d4ed8" stroke="${c}" stroke-width="3"/><path d="M14 36L26 22l10 10 8-8 10 12" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M24 52h16M32 44v8" stroke="${c}" stroke-width="3"/></svg>`;
+  if (k === "stk") return `<svg viewBox="0 0 64 64" width="54" height="54"><rect x="6" y="18" width="52" height="28" rx="14" fill="${bg}" stroke="${c}" stroke-width="3"/><circle cx="20" cy="32" r="6" fill="${c}"/><circle cx="44" cy="32" r="6" fill="#ec4899"/></svg>`;
+  if (k === "cam") return `<svg viewBox="0 0 64 64" width="54" height="54"><rect x="16" y="10" width="32" height="44" rx="8" fill="${bg}" stroke="${c}" stroke-width="3"/><circle cx="32" cy="24" r="7" fill="#0f172a" stroke="${c}" stroke-width="2.5"/><circle cx="32" cy="42" r="5" fill="#0f172a" stroke="#ec4899" stroke-width="2"/></svg>`;
+  return `<svg viewBox="0 0 64 64" width="54" height="54"><rect x="16" y="8" width="12" height="48" rx="2" fill="${bg}" stroke="${c}" stroke-width="2.5"/><rect x="36" y="8" width="12" height="48" rx="2" fill="${bg}" stroke="${c}" stroke-width="2.5"/><path d="M20 16v32M40 16v32" stroke="#a855f7" stroke-width="3"/></svg>`;
+};
+
+// Перерисовываем стенд с настоящими вращающимися кулерами внутри
+rSlots = function() {
+  const d = DEV[S.dev];
+  document.getElementById("slots").innerHTML = d.sl.map(s => {
+    const it = S.bld[s[0]];
+    return `<div style="display:flex;justify-content:space-between;border-bottom:1px solid #1f2937;padding:4px 0;font-size:12px"><span>${s[1]}:</span><b style="color:${it ? '#4ade80' : '#ef4444'}">${it ? it.n : '✕ Нет'}</b></div>`;
+  }).join("");
+
+  const keys = Object.keys(S.bld), drop = document.getElementById("drop");
+  if (!keys.length) {
+    drop.innerHTML = `<div style="font-size:12px;color:var(--muted)">СТОЛ ПУСТОЙ<br><b style="color:#3b82f6">Перетащи деталь сюда 👆</b></div>`;
+  } else {
+    const b = S.bld.body, c = (b && b.v) ? "#fbbf24" : "#38bdf8", bg = (b && b.v) ? "#291d0a" : "#162032";
+    const hasChip = S.bld.gpu || S.bld.cpu, hasScr = S.bld.scr || S.bld.ram || S.bld.cam, hasStk = S.bld.stk;
+    drop.innerHTML = `
+      <svg viewBox="0 0 120 130" width="115" height="125">
+        <rect x="22" y="10" width="76" height="110" rx="12" fill="${bg}" stroke="${c}" stroke-width="4"/>
+        ${hasScr ? `<rect x="30" y="18" width="60" height="44" rx="5" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2"/><path d="M36 52l14-16 12 12 10-10 12 14" fill="none" stroke="#fff" stroke-width="2"/>` : `<rect x="30" y="18" width="60" height="44" rx="5" fill="#0b0f17" stroke="#334155" stroke-dasharray="4"/>`}
+        ${hasChip ? `
+          <rect x="34" y="68" width="52" height="24" rx="4" fill="#0f172a" stroke="#4ade80" stroke-width="2"/>
+          <circle cx="48" cy="80" r="7" fill="none" stroke="#4ade80" stroke-width="1.5"/>
+          <g><path d="M42 80h12M48 74v12M44 76l8 8M52 76l-8 8" stroke="#4ade80" stroke-width="2"/><animateTransform attributeName="transform" type="rotate" from="0 48 80" to="360 48 80" dur="0.4s" repeatCount="indefinite"/></g>
+          <circle cx="72" cy="80" r="7" fill="none" stroke="#4ade80" stroke-width="1.5"/>
+          <g><path d="M66 80h12M72 74v12M68 76l8 8M76 76l-8 8" stroke="#4ade80" stroke-width="2"/><animateTransform attributeName="transform" type="rotate" from="0 72 80" to="360 72 80" dur="0.4s" repeatCount="indefinite"/></g>
+        ` : ``}
+        ${hasStk ? `<circle cx="38" cy="105" r="6" fill="#ec4899"/><circle cx="82" cy="105" r="6" fill="#38bdf8"/>` : `<circle cx="60" cy="106" r="5" fill="${c}"/>`}
+      </svg>
+      <div style="position:absolute;top:4px;left:4px;right:4px;display:flex;flex-wrap:wrap;gap:3px;pointer-events:none">${S.stS.map(x => `<span style="font-size:16px">${x.i}</span>`).join("")}</div>`;
+  }
+  let cost = 0; Object.values(S.bld).forEach(x => cost += x.pr);
+  document.getElementById("u-c").textContent = cost.toLocaleString() + " ₽";
+};
+
+ui();
+// РЕАЛИСТИКА И ФИЗИКА (ИНЕРЦИЯ, ПРУЖИНА, ИСКРЫ, ВИБРО, ФИЗИКА МОНЕТ)
+(function addPhysicsAndRealism() {
+  const st = document.createElement("style");
+  st.textContent = `
+    @keyframes standImpact {
+      0% { transform: scale(1) translateY(0); }
+      30% { transform: scale(0.94) translateY(5px); }
+      65% { transform: scale(1.03) translateY(-2px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    .stand-hit { animation: standImpact 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+  `;
+  document.head.appendChild(st);
+
+  // 1. Физика инерции и наклона детали при перетаскивании пальцем
+  let prevX = 0, velX = 0;
+  document.addEventListener("touchmove", function(e) {
+    const t = e.touches[0];
+    velX = Math.max(-25, Math.min(25, (t.clientX - prevX) * 1.4));
+    prevX = t.clientX;
+    const ghosts = document.querySelectorAll("body > div");
+    const lastDiv = ghosts[ghosts.length - 1];
+    if (lastDiv && lastDiv.style.pointerEvents === "none" && lastDiv.style.zIndex === "99999") {
+      lastDiv.style.transform = `translate(-50%, -50%) scale(1.15) rotate(${velX}deg)`;
+    }
+  }, { passive: true });
+
+  // 2. Реалистичный выброс искр/частиц при установке детали и фонтан монет при продаже
+  function spawnPhysicsParticles(x, y, symbols, count) {
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement("div");
+      p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      p.style.cssText = `position:fixed;left:${x}px;top:${y}px;font-size:${14 + Math.random() * 8}px;pointer-events:none;z-index:99999;`;
+      document.body.appendChild(p);
+
+      let vx = (Math.random() - 0.5) * 11;
+      let vy = -4 - Math.random() * 8;
+      let px = x, py = y, rot = 0, vRot = (Math.random() - 0.5) * 20, alpha = 1;
+
+      function step() {
+        vy += 0.55; // Гравитация
+        px += vx;
+        py += vy;
+        rot += vRot;
+        alpha -= 0.024;
+        p.style.transform = `translate(${px - x}px, ${py - y}px) rotate(${rot}deg)`;
+        p.style.opacity = alpha;
+        if (alpha > 0 && py < window.innerHeight + 30) requestAnimationFrame(step);
+        else p.remove();
+      }
+      requestAnimationFrame(step);
+    }
+  }
+
+  // 3. Подключаем отдачу стенда, вибрацию телефона и искры при установке детали
+  const origPutPhys = put;
+  put = function(k, id) {
+    const before = Object.keys(S.bld).length;
+    origPutPhys(k, id);
+    if (Object.keys(S.bld).length > before || S.bld[k]?.id === id) {
+      const drop = document.getElementById("drop");
+      drop.classList.remove("stand-hit");
+      void drop.offsetWidth;
+      drop.classList.add("stand-hit");
+      if (navigator.vibrate) navigator.vibrate(35); // Реалистичный тактильный стук
+      const r = drop.getBoundingClientRect();
+      spawnPhysicsParticles(r.left + r.width / 2, r.top + r.height / 2, ["⚡", "✨", "🔩", "⚙️"], 10);
+    }
+  };
+
+  // 4. Физический салют из монет при продаже устройства
+  const origSellPhys = sell;
+  sell = function() {
+    sell = function() {
+    const before = S.sold;
+    origSellPhys();
+    if (S.sold > before) {
+      if (navigator.vibrate) navigator.vibrate([40, 30, 60]);
+      spawnPhysicsParticles(window.innerWidth / 2, window.innerHeight / 2, ["🪙", "💰", "💵", "✨"], 22);
+    }
+  };
+})();
+// РУЛЕТКА (ПРОКРУТ) ЗА 100 000 ₽
+(function addWheelSpin() {
+  const bar = document.querySelector(".bar");
+  if (bar && !document.getElementById("btn-spin-main")) {
+    const btn = document.createElement("button");
+    btn.id = "btn-spin-main";
+    btn.className = "btn-s";
+    btn.style.cssText = "background:linear-gradient(45deg,#eab308,#ea580c);color:#000;font-weight:900;border:1px solid #fde047;margin-left:4px";
+    btn.textContent = "🎰 Рулетка";
+    btn.onclick = () => openM("m-spin");
+    bar.appendChild(btn);
+  }
+
+  const m = document.createElement("div");
+  m.id = "m-spin";
+  m.className = "modal";
+  m.innerHTML = `
+    <div class="mbox" style="text-align:center">
+      <h2 style="color:#fde047;margin-bottom:6px">🎰 Мега-Прокрут IT-Студии</h2>
+      <p style="font-size:12px;color:#9ca3af;margin-bottom:10px">Испытай удачу! Выигрывай VIP, редчайшие OG-стикеры и миллионы ₽.</p>
+      <div style="position:relative;overflow:hidden;border:2px solid #fbbf24;border-radius:12px;background:#0b0e14;height:78px;margin-bottom:12px">
+        <div style="position:absolute;top:0;bottom:0;left:50%;width:3px;background:#ef4444;z-index:10;transform:translateX(-50%)"></div>
+        <div id="spin-track" style="display:flex;align-items:center;height:100%;transition:transform 4s cubic-bezier(0.12,0.85,0.2,1);will-change:transform"></div>
+      </div>
+      <div id="spin-res" style="font-size:13px;font-weight:900;color:#4ade80;min-height:20px;margin-bottom:8px"></div>
+      <button id="spin-go" class="btn" style="background:linear-gradient(45deg,#f59e0b,#fde047);color:#000" onclick="startSpin()">🎲 Крутить за 100 000 ₽</button>
+      <button class="btn" style="background:#374151" onclick="closeM('m-spin')">Закрыть</button>
+    </div>`;
+  document.body.appendChild(m);
+})();
+
+const spinPrizes = [
+  { t: "50 000 ₽", i: "💵", run: () => { S.money += 50000; } },
+  { t: "150 000 ₽", i: "💰", run: () => { S.money += 150000; } },
+  { t: "300 000 ₽", i: "💎", run: () => { S.money += 300000; } },
+  { t: "1 000 000 ₽", i: "🤑", run: () => { S.money += 1000000; } },
+  { t: "VIP на 7 дней", i: "👑", run: () => { if (!S.vipI) S.vipD = Math.max(S.vipD, 7); } },
+  { t: "VIP НАВСЕГДА", i: "🏆", run: () => { S.vipI = 1; } },
+  { t: "OG Стикер", i: "🔱", run: () => { const og = ST.filter(x => x.r === "OG"); S.mySt.push(og[Math.floor(Math.random() * og.length)]); } },
+  { t: "Буст x5", i: "🔥", run: () => { S.mult = 5; } }
+];
+
+let spinning = false;
+function startSpin() {
+  if (spinning) return;
+  if (S.money < 100000) return alert("Для прокрута нужно 100 000 ₽!");
+  S.money -= 100000;
+  save(); ui();
+
+  spinning = true;
+  document.getElementById("spin-go").disabled = true;
+  document.getElementById("spin-res").textContent = "Крутим...";
+
+  const track = document.getElementById("spin-track");
+  track.style.transition = "none";
+  track.style.transform = "translateX(0px)";
+
+  const items = [];
+  for (let k = 0; k < 35; k++) items.push(spinPrizes[Math.floor(Math.random() * spinPrizes.length)]);
+  const winIdx = 28;
+  const winPrize = items[winIdx];
+
+  track.innerHTML = items.map(p => `
+    <div style="min-width:96px;height:66px;margin:0 4px;background:#1c222d;border:1px solid #334155;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0">
+      <div style="font-size:22px">${p.i}</div>
+      <div style="font-size:10px;font-weight:800;color:#fff">${p.t}</div>
+    </div>`).join("");
+
+  void track.offsetWidth;
+  const boxW = track.parentElement.offsetWidth;
+  const offset = (winIdx * 104) - (boxW / 2) + 52 + (Math.random() * 40 - 20);
+  track.style.transition = "transform 4s cubic-bezier(0.12, 0.85, 0.2, 1)";
+  track.style.transform = `translateX(-${offset}px)`;
+
+  setTimeout(() => {
+    winPrize.run();
+    save(); ui();
+    if (typeof playSfx === "function") playSfx("coin");
+    if (navigator.vibrate) navigator.vibrate([50, 40, 80]);
+    document.getElementById("spin-res").textContent = "🎉 Выпало: " + winPrize.i + " " + winPrize.t + "!";
+    toast("🎰 Рулетка: выпало " + winPrize.i + " " + winPrize.t + "!");
+    spinning = false;
+    document.getElementById("spin-go").disabled = false;
+  }, 4100);
+}
+// ВЫНОС КНОПКИ «💬 ЧАТ» ПРЯМО НА ГЛАВНЫЙ ЭКРАН
+(function addChatButton() {
+  const bar = document.querySelector(".bar");
+  if (bar && !document.getElementById("btn-chat-main")) {
+    const cBtn = document.createElement("button");
+    cBtn.id = "btn-chat-main";
+    cBtn.className = "btn-s";
+    cBtn.style.cssText = "background:linear-gradient(45deg,#3b82f6,#8b5cf6);border:1px solid #93c5fd;margin-left:4px";
+    cBtn.textContent = "💬 Чат";
+    cBtn.onclick = function() {
+      openSrv();
+      setTimeout(() => {
+        const inp = document.getElementById("c-inp");
+        if (inp) inp.focus();
+      }, 150);
+    };
+    bar.appendChild(cBtn);
+  }
+})();
+// ОЧИСТКА СТЕНДА ПРИ ЗАПУСКЕ И КНОПКА ПОЛНОГО СБРОСА В АДМИНКЕ/НАСТРОЙКАХ
+S.bld = {};
+S.stS = [];
+save();
+ui();
+
+function fullResetGame() {
+  if (confirm("Точно сбросить весь прогресс, деньги и детали?")) {
+    localStorage.removeItem("it_v5");
+    location.reload();
+  }
+}
+
+</script>
+</body>
+</html>
