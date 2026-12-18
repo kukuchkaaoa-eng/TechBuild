@@ -131,7 +131,7 @@ lp:{n:"Ноутбук",sl:[["body","Корпус"],["cpu","Процессор"],
 let S={reg:0,nick:"Danil_Pro",comp:"Моя IT-Студия",city:"🇷🇺 Москва",bday:"",bY:0,money:150000,sold:0,vipD:0,vipI:0,mult:1,d31:0,dev:"con",sub:"body",bld:{},stS:[],coop:null,mySt:[ST[0],ST[15],ST[27],ST[37]],pl:[{n:"Artem_PC",c:"🇷🇺 Москва",v:0,f:0,b:0,col:"#38bdf8",st:"❄️",t:"ПК: RTX 4070"},{n:"Max_Builder",c:"🇷🇺 Питер",v:1,f:0,b:0,col:"#fbbf24",st:"👑",t:"ПК: VIP 5090 Ti"},{n:"Kenji_Tokyo",c:"🇯🇵 Токио",v:1,f:0,b:0,col:"#ec4899",st:"🐉",t:"Консоль: OLED"},{n:"Alex_NY",c:"🇺🇸 Нью-Йорк",v:0,f:0,b:0,col:"#4ade80",st:"🚀",t:"Ноутбук: Ryzen 9"}],bans:{}};
 try{const d=localStorage.getItem("it_v5");if(d)S=Object.assign(S,JSON.parse(d));}catch(e){}
 function save(){try{localStorage.setItem("it_v5",JSON.stringify(S));}catch(e){}}
-let tm=null;function toast(t){const e=document.getElementById("toast");document.getElementById("toast-t").textContent=t;e.classList.add("show");clearTimeout(tm);tm=setTimeout(()=>e.classList.remove("show"),8000);}
+   tm=null;function toast(t){const e=document.getElementById("toast");document.getElementById("toast-t").textContent=t;e.classList.add("show");clearTimeout(tm);tm=setTimeout(()=>e.classList.remove("show"),8000);}
 function chat(t,bg){const b=document.getElementById("chat"),d=document.createElement("div");d.style.cssText="padding:5px 8px;border-radius:6px;margin-bottom:4px;background:"+(bg||"#1c222d");d.textContent=t;b.appendChild(d);b.scrollTop=b.scrollHeight;}
 function openM(id){document.getElementById(id).classList.add("open");}
 function closeM(id){document.getElementById(id).classList.remove("open");}
@@ -149,8 +149,8 @@ function sChat(){const inp=document.getElementById("c-inp"),t=inp.value.trim();i
 function setD(k,b){S.dev=k;S.bld={};S.stS=[];S.sub=DEV[k].sl[0][0];document.querySelectorAll(".tab").forEach(x=>x.classList.remove("act"));b.classList.add("act");save();ui();}
 function setSub(k){S.sub=k;rSub();rGrid();}
 function rSub(){const d=DEV[S.dev];let h=d.sl.map(s=>'<button class="tab '+(S.sub===s[0]?'sub':'')+'" onclick="setSub(\''+s[0]+'\')">'+s[1]+'</button>').join("");h+='<button class="tab '+(S.sub==='st'?'sub':'')+'" onclick="setSub(\'st\')">✨ Стикеры</button><button class="tab" style="color:var(--gold)" onclick="setSub(\'vip\')">👑 VIP</button><button class="tab '+(S.sub==='sell'?'sub':'')+'" onclick="setSub(\'sell\')">💰 Продать</button>';document.getElementById("sub-tabs").innerHTML=h;}
-function rSlots(){const d=DEV[S.dev];document.getElementById("slots").innerHTML=d.sl.map(s=>{const it=S.bld[s[0]];return'<div style="display:flex;justify-content:space-between;border-bottom:1px solid #1f2937;padding:4px 0;font-size:12px"><span>'+s[1]+':</span><b styl
-  function rGrid(){const g=document.getElementById("grid"),d=DEV[S.dev],t=S.sub;if(d.p[t]){g.innerHTML=d.p[t].map(x=>'<div class="card '+(x.v?'vip':'')+'" onclick="put(\''+t+'\',\''+x.id+'\')"><b>'+x.n+'</b><br><span style="color:var(--gold)">'+x.pr.toLocaleString()+' ₽</span></div>').join("");return;}if(t==="vip"){let a=[];Object.keys(d.p).forEach(k=>d.p[k].filter(x=>x.v).forEach(x=>a.push(Object.assign({},x,{k:k}))));g.innerHTML=a.map(x=>'<div class="card vip" onclick="put(\''+x.k+'\',\''+x.id+'\')"><b>👑 '+x.n+'</b><br><span style="color:var(--gold)">'+x.pr.toLocaleString()+' ₽</span></div>').join("");return;}if(t==="st"){let h='<div class="card" style="grid-column:span 2" onclick="buyB()">🎁 <b>Кейс стикеров (45 видов)</b> — 5 000 ₽</div>';h+=S.mySt.map((x,i)=>'<div class="card" onclick="stk('+i+')"><span style="font-size:10px;color:#93c5fd">'+x.r+'</span><div style="font-size:26px">'+x.i+'</div><b>'+x.n+'</b></div>').join("");g.innerHTML=h;return;}g.innerHTML='<div class="card" style="grid-column:span 2"><b>Продажа: '+d.n+'</b><button class="btn" style="background:var(--green)" onclick="sell()">💰 Продать</button><button class="btn" style="background:#dc2626" onclick="S.bld={};S.stS=[];save();ui()">🗑️ Очистить</button></div>';}
+function rSlots(){const d=DEV[S.dev];document.getElementById("slots").innerHTML=d.sl.map(s=>{const it=S.bld[s[0]];return'<div style="display:flex;justify-content:space-between;border-bottom:1px solid #1f2937;padding:4px 0;font-size:12px"><span>'+s[1]+':</span><b style="color:'+(it?'#4ade80':'#ef4444')+'">'+(it?it.n:'✕ Нет')+'</b></div>';}).join("");const has=Object.keys(S.bld).length>0;document.getElementById("drop").innerHTML=has?'<div style="font-size:44px">🖥️</div><div style="font-size:16px">'+S.stS.map(x=>x.i).join(" ")+'</div>':'<div style="font-size:12px;color:var(--muted)">СТОЛ ПУСТОЙ<br><b style="color:#3b82f6">Нажми на деталь 👇</b></div>';let c=0;Object.values(S.bld).forEach(x=>c+=x.pr);document.getElementById("u-c").textContent=c.toLocaleString()+" ₽";}
+function rGrid(){const g=document.getElementById("grid"),d=DEV[S.dev],t=S.sub;if(d.p[t]){g.innerHTML=d.p[t].map(x=>'<div class="card '+(x.v?'vip':'')+'" onclick="put(\''+t+'\',\''+x.id+'\')"><b>'+x.n+'</b><br><span style="color:var(--gold)">'+x.pr.toLocaleString()+' ₽</span></div>').join("");return;}if(t==="vip"){let a=[];Object.keys(d.p).forEach(k=>d.p[k].filter(x=>x.v).forEach(x=>a.push(Object.assign({},x,{k:k}))));g.innerHTML=a.map(x=>'<div class="card vip" onclick="put(\''+x.k+'\',\''+x.id+'\')"><b>👑 '+x.n+'</b><br><span style="color:var(--gold)">'+x.pr.toLocaleString()+' ₽</span></div>').join("");return;}if(t==="st"){let h='<div class="card" style="grid-column:span 2" onclick="buyB()">🎁 <b>Кейс стикеров (45 видов)</b> — 5 000 ₽</div>';h+=S.mySt.map((x,i)=>'<div class="card" onclick="stk('+i+')"><span style="font-size:10px;color:#93c5fd">'+x.r+'</span><div style="font-size:26px">'+x.i+'</div><b>'+x.n+'</b></div>').join("");g.innerHTML=h;return;}g.innerHTML='<div class="card" style="grid-column:span 2"><b>Продажа: '+d.n+'</b><button class="btn" style="background:var(--green)" onclick="sell()">💰 Продать</button><button class="btn" style="background:#dc2626" onclick="S.bld={};S.stS=[];save();ui()">🗑️ Очистить</button></div>';}
 function put(k,id){const x=DEV[S.dev].p[k].find(i=>i.id===id);if(!x)return;if(x.v&&!(S.vipI||S.vipD>0))return alert("🔒 Нужен VIP!");if(S.money<x.pr)return alert("Не хватает денег!");S.money-=x.pr;S.bld[k]=x;save();ui();}
 function buyB(){if(S.money<5000)return alert("Нужно 5 000 ₽!");S.money-=5000;const w=ST[Math.floor(Math.random()*ST.length)];S.mySt.push(w);save();ui();alert("🎁 Выпал: "+w.i+" "+w.n);}
 function stk(i){if(!Object.keys(S.bld).length)return alert("Поставь корпус!");S.stS.push(S.mySt[i]);S.mySt.splice(i,1);save();ui();}
@@ -240,7 +240,7 @@ chkA = function() {
     document.getElementById("ev-grid").innerHTML = EVS.map((e, i) => '<button class="xs" style="background:#1e293b;color:#fde047;text-align:left" onclick="runE(' + i + ')">' + e.name + '</button>').join("");
     document.getElementById("a-st").innerHTML = ST.map((s, i) => '<option value="' + i + '">[' + s.r + '] ' + s.i + ' ' + s.n + '</option>').join("");
     openM("m-adm");
-  } else {
+    else {
     alert("❌ Доступ запрещён!");
   }
 };
@@ -410,8 +410,8 @@ document.addEventListener("touchmove", e => {
   if (Math.abs(touch.clientX - startX) > 10 || Math.abs(touch.clientY - startY) > 10) {
     dragInfo.moved = true;
     if (!ghostEl) {
-      ghostEl 
-    ghostEl.style.cssText = "position:fixed;z-index:9999;pointer-events:none;background:#1e293b;border:2px solid #38bdf8;border-radius:14px;padding:8px;box-shadow:0 10px 25px rgba(0,0,0,.8);transform:translate(-50%,-50%) scale(1.1);";
+      ghostEl = document.createElement("div");
+      ghostEl.style.cssText = "position:fixed;z-index:9999;pointer-events:none;background:#1e293b;border:2px solid #38bdf8;border-radius:14px;padding:8px;box-shadow:0 10px 25px rgba(0,0,0,.8);transform:translate(-50%,-50%) scale(1.1);";
       ghostEl.innerHTML = getPartImg(dragInfo.k, dragInfo.v);
       document.body.appendChild(ghostEl);
     }
@@ -739,8 +739,9 @@ ui();
 function openFriendsHub() {
   renderFriendsHub();
   openM("m-friends");
-  {
-    function searchAndInviteFriend() {
+}
+
+function searchAndInviteFriend() {
   const inp = document.getElementById("f-search-inp");
   const nick = inp.value.trim();
   if (!nick) return alert("Введи ник друга!");
@@ -750,8 +751,7 @@ function openFriendsHub() {
   if (typeof sendNet === "function") {
     sendNet({ type: "chat", from: S.nick, city: S.city, txt: "🤝 Ищет друга [" + nick + "] для совместной сборки ПК!" });
   }
-
-  const exists = S.pl.find(x => x.n.toLowerCase() === nick.toLowerCase());
+  nst exists = S.pl.find(x => x.n.toLowerCase() === nick.toLowerCase());
   if (!exists) {
     S.pl.unshift({
       n: nick,
@@ -924,7 +924,6 @@ ui();
   // 4. Физический салют из монет при продаже устройства
   const origSellPhys = sell;
   sell = function() {
-    sell = function() {
     const before = S.sold;
     origSellPhys();
     if (S.sold > before) {
